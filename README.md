@@ -105,4 +105,4 @@ src/test/                   name · diagnose · handle · quality (48개)
 
 - 데이터: **GenRank.com API v2** (<https://www.genrank.com>) — 측정 주 2026-12-27(일) 시작, 방법론 7.3. 모든 화면에 `출처: GenRank.com`을 적고, GenRank.com이 이 앱을 보증한다고 암시하지 않습니다. GenRank.com 데이터의 권리는 GenRank.com에 있으며 이 저장소는 데이터 지수를 재배포하지 않습니다.
 - 코드: MIT (`LICENSE`).
-- AI 도구: 코드·시험·문구 작성에 Claude Code 등 AI 보조를 썼습니다. 숫자와 사실은 GenRank.com API 응답에서 계산했고, 시험(`src/test/`)으로 고정했습니다.
+- AI 도구: 코드·시험·문구 작성에 AI 보조(비서 에이전트)를 썼습니다. 도구 구성은 TypeScript · Vite · React · Cloudflare Pages(Functions) · Pillow 입니다. 숫자와 사실은 GenRank.com API 응답에서 계산했고 시험(`src/test/`)으로 고정했습니다.
