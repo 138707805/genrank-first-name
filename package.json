@@ -1,0 +1,31 @@
+{
+  "name": "genrank-first-name",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "1위의 이름 — AI가 1위라고 부른 635개 업종 이름과 내 가게 이름을 견줘 보는 도구 · GenRank.com API v2",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite-node scripts/prerender.ts && python3 scripts/make-og.py",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "snapshot": "node scripts/refresh-snapshot.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-node": "^3.2.4",
+    "vitest": "^3.2.7"
+  }
+}
