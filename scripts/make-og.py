@@ -38,14 +38,14 @@ def font(path, size):
 
 
 def wrap(draw, text, f, max_w, max_lines=2):
-    """글자 단위로 줄바꿈(한글). max_lines를 넘으면 마지막 줄을 …로 줄인다."""
+    """글자 단위로 줄바꿈(한글). 쉼표 같은 문장부호는 줄 첫 자리에 오지 않게 앞 줄에 붙인다."""
     lines, cur = [], ""
     for ch in text:
-        if draw.textlength(cur + ch, font=f) <= max_w or not cur:
-            cur += ch
-        else:
+        if cur and draw.textlength(cur + ch, font=f) > max_w and ch not in ",.·)·…":
             lines.append(cur)
             cur = ch
+        else:
+            cur += ch
     if cur:
         lines.append(cur)
     if len(lines) > max_lines:

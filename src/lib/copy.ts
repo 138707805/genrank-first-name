@@ -101,8 +101,11 @@ export function charSentence(kind: 'first' | 'last', p: DiagnoseResult['pattern'
   const ch = kind === 'first' ? p.firstChar : p.lastChar;
   const count = kind === 'first' ? p.firstCount : p.lastCount;
   const examples = kind === 'first' ? p.firstExamples : p.lastExamples;
-  const verb = kind === 'first' ? '로 시작하는' : '로 끝나는';
   if (!ch) return '';
+  // 받침이 있으면 '으로', 없으면 '로' (한 → '한'으로, 아 → '아'로)
+  const cp = ch.codePointAt(0) ?? 0;
+  const batchim = cp >= 0xac00 && cp <= 0xd7a3 && (cp - 0xac00) % 28 !== 0;
+  const verb = kind === 'first' ? `${batchim ? '으로' : '로'} 시작하는` : `${batchim ? '으로' : '로'} 끝나는`;
   if (count === 0) return `'${ch}'${verb} 1위 이름은 없습니다.`;
   const list = examples.length ? ` (${examples.join(', ')}${count > examples.length ? ' 외' : ''})` : '';
   return `'${ch}'${verb} 1위 이름은 ${count}개${list}.`;

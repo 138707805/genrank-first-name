@@ -147,6 +147,7 @@ describe('진단 — 한빛커피 (색인에 없는 새 이름, 카페 및 베�
     expect(r.pattern.lastCount).toBe(2);
     expect(r.pattern.lastExamples.sort()).toEqual(['만개의레시피', '컴포즈커피'].sort());
     expect(charSentence('last', r.pattern)).toContain("'피'로 끝나는 1위 이름은 2개");
+    expect(charSentence('first', r.pattern)).toContain("'한'으로 시작하는 1위 이름은 6개");
     expect(r.pattern.firstChar).toBe('한');
     expect(r.pattern.firstCount).toBe(6);
     expect(topCharSentence('last', r.pattern)).toBe("가장 많은 끝 글자는 '스'(38개) · '원'(27개) · 'e'(23개)입니다.");
