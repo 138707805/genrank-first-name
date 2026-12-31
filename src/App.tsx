@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CategoryPicker } from './components/CategoryPicker';
 import { Footer, Header } from './components/Chrome';
+import { ExamplePanelInteractive, ExampleTeaser } from './components/ExamplePanel';
 import { HomeMap } from './components/HomeMap';
+import { InsightStrip } from './components/Insights';
 import { ResultView } from './components/ResultView';
-import { BY_KEY, SITE } from './lib/catalog';
+import { RevisitHubInteractive } from './components/RevisitHub';
+import { BY_KEY, SNAPSHOT, SITE } from './lib/catalog';
 import { T } from './lib/copy';
 import { Q_MAX, Q_MIN, validateQ, type DiagnoseResponse } from './lib/diagnose';
+import { addSaved, candidateHref, hasSaved, loadSaved, persistSaved, removeSaved, summarize, type SavedCandidate } from './lib/hub';
 import { normalize } from './lib/name';
 
 function readUrl(): { q: string; cat: string } {
@@ -15,6 +19,63 @@ function readUrl(): { q: string; cat: string } {
   return { q, cat: c && BY_KEY.has(c) ? c : '' };
 }
 
+function localStore(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function SaveBar({
+  result,
+  saved,
+  onSave,
+}: {
+  result: DiagnoseResponse;
+  saved: SavedCandidate[];
+  onSave: (r: DiagnoseResponse) => void;
+}) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const already = hasSaved(saved, result.q, result.cat);
+  const href = candidateHref(result.q, result.cat);
+  const copy = () => {
+    const url = `${SITE}${href}`;
+    const done = () => {
+      setCopied('복사됨');
+      setTimeout(() => setCopied(null), 2200);
+    };
+    try {
+      if (navigator.clipboard?.writeText) {
+        void navigator.clipboard.writeText(url).then(done, done);
+        return;
+      }
+    } catch {
+      /* 아래 fallback */
+    }
+    setCopied(url);
+  };
+  return (
+    <div className="savebar" id="savebar">
+      <button type="button" className={`save-btn${already ? ' is-on' : ''}`} onClick={() => onSave(result)} disabled={already}>
+        {already ? '★ 저장함에 있음' : '☆ 이 후보 저장'}
+      </button>
+      <button type="button" className="hub-btn" onClick={copy}>
+        진단 주소 복사
+      </button>
+      <span className="save-note" role="status">
+        {copied
+          ? copied === '복사됨'
+            ? '진단 주소를 복사했습니다.'
+            : copied
+          : already
+            ? '저장함에 담았습니다 — 첫 화면 저장함에서 비교·다음 주 알림을 쓸 수 있어요.'
+            : '이 브라우저에만 저장(localStorage) · 로그인 없음 · 주소는 즐겨찾기에도 쓸 수 있어요.'}
+      </span>
+    </div>
+  );
+}
+
 export default function App() {
   const [qInput, setQInput] = useState('');
   const [cat, setCat] = useState('');
@@ -22,8 +83,13 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [formMsg, setFormMsg] = useState<string | null>(null);
   const [reqError, setReqError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<SavedCandidate[]>([]);
   const reqId = useRef(0);
   const didInit = useRef(false);
+
+  useEffect(() => {
+    setSaved(loadSaved(localStore()));
+  }, []);
 
   const runDiagnose = useCallback(async (q: string, catKey: string) => {
     const id = ++reqId.current;
@@ -102,6 +168,25 @@ export default function App() {
     [applyUrl],
   );
 
+  const onSave = useCallback(
+    (r: DiagnoseResponse) => {
+      setSaved((prev) => {
+        const next = addSaved(prev, summarize(r));
+        persistSaved(localStore(), next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const onRemove = useCallback((q: string, catKey: string | null) => {
+    setSaved((prev) => {
+      const next = removeSaved(prev, q, catKey);
+      persistSaved(localStore(), next);
+      return next;
+    });
+  }, []);
+
   const norm = normalize(qInput);
   const len = Array.from(norm).length;
   const tooShort = len > 0 && len < Q_MIN;
@@ -178,8 +263,25 @@ export default function App() {
           </div>
         )}
 
-        {result && <ResultView r={result} loading={loading} onNav={onNav} onRetry={() => void runDiagnose(result.q, result.cat ?? '')} />}
-        {!result && <HomeMap />}
+        {result ? (
+          <>
+            <SaveBar result={result} saved={saved} onSave={onSave} />
+            <ResultView r={result} loading={loading} onNav={onNav} onRetry={() => void runDiagnose(result.q, result.cat ?? '')} />
+          </>
+        ) : (
+          <>
+            <ExampleTeaser />
+            <InsightStrip />
+            <ExamplePanelInteractive onNav={onNav} />
+            <RevisitHubInteractive
+              saved={saved}
+              onRemove={onRemove}
+              weekStart={SNAPSHOT.meta.week_start}
+              site={SITE}
+            />
+            <HomeMap />
+          </>
+        )}
       </main>
       <Footer />
     </div>

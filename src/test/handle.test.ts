@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handleDiagnose, resetRateLimit, RATE_LIMIT } from '../lib/handle';
 
+// 단위 시험은 외부 공개 데이터(OpenStreetMap·위키백과)를 실제로 부르지 않는다 (external: false)
+const handle = (request: Request, env: { GENRANK_API_KEY?: string }, deps: Parameters<typeof handleDiagnose>[2] = {}) =>
+  handleDiagnose(request, env, { external: false, ...deps });
+
 const KEY = 'grk_test_secret_value';
 
 function req(q: string, cat?: string, ip = '1.1.1.1'): Request {
@@ -23,7 +27,7 @@ describe('GET /api/diagnose', () => {
       seen = { url, auth: new Headers(init?.headers).get('authorization') };
       return jsonRes(200, { entities: [] });
     };
-    const res = await handleDiagnose(req('한빛커피', 'places-cafes'), { GENRANK_API_KEY: KEY }, { fetchImpl });
+    const res = await handle(req('한빛커피', 'places-cafes'), { GENRANK_API_KEY: KEY }, { fetchImpl });
     expect(res.status).toBe(200);
     expect(seen!.url).toBe(
       'https://www.genrank.com/api/v2/entities/search?q=%ED%95%9C%EB%B9%9B%EC%BB%A4%ED%94%BC&language=ko&limit=20',
@@ -42,9 +46,9 @@ describe('GET /api/diagnose', () => {
 
   it('입력 오류는 400 — 1글자·30자 초과·모르는 업종', async () => {
     const env = { GENRANK_API_KEY: KEY };
-    expect((await handleDiagnose(req('한'), env, { fetchImpl: async () => jsonRes(200, { entities: [] }) })).status).toBe(400);
-    expect((await handleDiagnose(req('가'.repeat(31)), env)).status).toBe(400);
-    const bad = await handleDiagnose(req('한빛', 'no-such-cat'), env);
+    expect((await handle(req('한'), env, { fetchImpl: async () => jsonRes(200, { entities: [] }) })).status).toBe(400);
+    expect((await handle(req('가'.repeat(31)), env)).status).toBe(400);
+    const bad = await handle(req('한빛', 'no-such-cat'), env);
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: 'invalid_category' });
   });
@@ -55,7 +59,7 @@ describe('GET /api/diagnose', () => {
       headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '1.1.1.1' },
       body: JSON.stringify({ q: '한빛', cat: null }),
     });
-    const res = await handleDiagnose(request, { GENRANK_API_KEY: KEY }, { fetchImpl: async () => jsonRes(200, { entities: [] }) });
+    const res = await handle(request, { GENRANK_API_KEY: KEY }, { fetchImpl: async () => jsonRes(200, { entities: [] }) });
     expect(res.status).toBe(200);
     expect((await res.json()).q).toBe('한빛');
   });
@@ -68,7 +72,7 @@ describe('GET /api/diagnose', () => {
       if (calls === 1) return jsonRes(429, { error: 'RATE_LIMITED' }, { 'Retry-After': '2' });
       return jsonRes(200, { entities: [] });
     };
-    const res = await handleDiagnose(
+    const res = await handle(
       req('한빛커피', 'places-cafes'),
       { GENRANK_API_KEY: KEY },
       { fetchImpl, sleep: async (ms) => void waits.push(ms) },
@@ -86,7 +90,7 @@ describe('GET /api/diagnose', () => {
       calls++;
       return jsonRes(429, { error: 'RATE_LIMITED' }, { 'Retry-After': '3' });
     };
-    const res = await handleDiagnose(
+    const res = await handle(
       req('한빛커피', 'places-cafes'),
       { GENRANK_API_KEY: KEY },
       { fetchImpl, sleep: async () => undefined },
@@ -101,7 +105,7 @@ describe('GET /api/diagnose', () => {
   });
 
   it('503 이면 http_error, 타임아웃이면 timeout, 키가 없으면 no_key', async () => {
-    const r503 = await handleDiagnose(req('한빛', undefined, '2.2.2.2'), { GENRANK_API_KEY: KEY }, { fetchImpl: async () => jsonRes(503, {}) });
+    const r503 = await handle(req('한빛', undefined, '2.2.2.2'), { GENRANK_API_KEY: KEY }, { fetchImpl: async () => jsonRes(503, {}) });
     expect((await r503.json()).api).toEqual({ ok: false, code: 'http_error' });
 
     const aborting: typeof fetch = async () => {
@@ -109,10 +113,10 @@ describe('GET /api/diagnose', () => {
       e.name = 'AbortError';
       throw e;
     };
-    const rt = await handleDiagnose(req('한빛', undefined, '3.3.3.3'), { GENRANK_API_KEY: KEY }, { fetchImpl: aborting });
+    const rt = await handle(req('한빛', undefined, '3.3.3.3'), { GENRANK_API_KEY: KEY }, { fetchImpl: aborting });
     expect((await rt.json()).api).toEqual({ ok: false, code: 'timeout' });
 
-    const rk = await handleDiagnose(req('한빛', undefined, '4.4.4.4'), {}, {});
+    const rk = await handle(req('한빛', undefined, '4.4.4.4'), {}, {});
     expect((await rk.json()).api).toEqual({ ok: false, code: 'no_key' });
   });
 
@@ -120,19 +124,81 @@ describe('GET /api/diagnose', () => {
     const env = { GENRANK_API_KEY: KEY };
     const deps = { fetchImpl: async () => jsonRes(200, { entities: [] }) };
     for (let i = 0; i < RATE_LIMIT; i++) {
-      const r = await handleDiagnose(req('한빛', undefined, '9.9.9.9'), env, deps);
+      const r = await handle(req('한빛', undefined, '9.9.9.9'), env, deps);
       expect(r.status).toBe(200);
     }
-    const blocked = await handleDiagnose(req('한빛', undefined, '9.9.9.9'), env, deps);
+    const blocked = await handle(req('한빛', undefined, '9.9.9.9'), env, deps);
     expect(blocked.status).toBe(429);
     expect((await blocked.json()).error).toBe('local_rate_limited');
     expect(blocked.headers.get('retry-after')).toBeTruthy();
-    const other = await handleDiagnose(req('한빛', undefined, '8.8.8.8'), env, deps);
+    const other = await handle(req('한빛', undefined, '8.8.8.8'), env, deps);
     expect(other.status).toBe(200);
   });
 
   it('허용하지 않는 메서드는 405', async () => {
-    const res = await handleDiagnose(new Request('https://x/api/diagnose', { method: 'DELETE' }), {});
+    const res = await handle(new Request('https://x/api/diagnose', { method: 'DELETE' }), {});
     expect(res.status).toBe(405);
+  });
+});
+
+describe('외부 공개 데이터 — OpenStreetMap 지도 · 한국어 위키백과', () => {
+  it('지도·위키 결과가 /api/diagnose 응답에 붙는다 (키 필요 없음 · 실패해도 결과는 그대로)', async () => {
+    const res = await handle(
+      req('한빛커피', 'places-cafes', '5.5.5.5'),
+      { GENRANK_API_KEY: KEY },
+      {
+        fetchImpl: async () => jsonRes(200, { entities: [] }),
+        external: {
+          map: async (q) => ({
+            ok: true,
+            source: 'OpenStreetMap',
+            license: 'ODbL 1.0',
+            q,
+            count: 1,
+            returned: 2,
+            places: [{ name: q, address: '서울특별시 송파구 마천2동 마천로41길 1', kind: '카페', lat: 37.5, lon: 127.1, osmUrl: 'https://www.openstreetmap.org/node/1' }],
+            searchUrl: 'https://www.openstreetmap.org/search?query=x',
+            fetchedAt: '2026-12-31T02:00:00.000Z',
+          }),
+          wiki: async (q) => ({
+            ok: true,
+            source: '한국어 위키백과',
+            license: 'CC BY-SA 4.0',
+            q,
+            checked: 3,
+            words: [{ word: '커피', title: '커피', summary: '커피는 커피 나무 열매의 씨를 볶아 가루로 낸 것이다.', url: 'https://ko.wikipedia.org/wiki/%EC%BB%A4%ED%94%BC' }],
+            fetchedAt: '2026-12-31T02:00:00.000Z',
+          }),
+        },
+      },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.external.map.count).toBe(1);
+    expect(body.external.map.places[0].name).toBe('한빛커피');
+    expect(body.external.wiki.words[0].word).toBe('커피');
+    expect(body.similar[0].name).toBe('메가커피');
+  });
+
+  it('외부 데이터가 실패해도 200 — external 자리만 null 로 남는다', async () => {
+    const res = await handle(
+      req('한빛커피', undefined, '6.6.6.6'),
+      { GENRANK_API_KEY: KEY },
+      {
+        fetchImpl: async () => jsonRes(200, { entities: [] }),
+        external: {
+          map: async () => {
+            throw new Error('boom');
+          },
+          wiki: async () => {
+            throw new Error('boom');
+          },
+        },
+      },
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.external).toEqual({ map: null, wiki: null });
+    expect(body.api.ok).toBe(true);
   });
 });

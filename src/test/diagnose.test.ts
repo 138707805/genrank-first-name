@@ -183,9 +183,46 @@ describe('진단 — 한빛 (색인에 있는 이름)', () => {
     expect(r.overlaps.every((o) => ['exact', 'name', 'alias'].includes(o.kind))).toBe(true);
   });
 
-  it('semantic 은 버리고 sound 는 따로 최대 2개', () => {
-    expect(r.sound.length).toBeLessThanOrEqual(2);
+  it('겹침(exact·name·alias)과 의미·소리 유사(semantic·sound)를 나눠 담는다', () => {
+    expect(r.apiSimilar).toEqual([]); // 이 응답에는 semantic·sound 가 없다
+    expect(r.apiPattern).toEqual({ returned: 10, avgLen: expect.any(Number), sameLen: expect.any(Number), sameLenPct: expect.any(Number) });
     expect(r.similar.every((s) => s.name !== '한빛')).toBe(true);
+  });
+});
+
+describe('진단 — 실시간 검색 응답을 닮음·패턴에도 쓴다', () => {
+  const search: SearchOutcome = {
+    ok: true,
+    entities: [
+      { slug: '하우리오-카페', name: '하우리오 카페', type: 'cafe', categories: [{ key: 'places-cafes', name_ko: '카페 및 베이커리' }], match: { kind: 'semantic', score: 0.62 } },
+      { slug: '한우', name: '한우', type: null, categories: [], match: { kind: 'sound', score: 0.55 } },
+      { slug: '한빛', name: '한빛', type: null, categories: [{ key: 'services-professional-consulting', name_ko: '컨설팅 회사' }], match: { kind: 'exact', score: 1 } },
+    ],
+  };
+  const r = run('하늘카페', null, search);
+
+  it('semantic 이 sound 보다 먼저, match.score 를 0~1 그대로 담는다', () => {
+    expect(r.apiSimilar.map((s) => [s.name, s.kind, s.score])).toEqual([
+      ['하우리오 카페', 'semantic', 0.62],
+      ['한우', 'sound', 0.55],
+    ]);
+    expect(r.apiSimilar[0].entityUrl).toBe('https://www.genrank.com/ko-kr/e/%ED%95%98%EC%9A%B0%EB%A6%AC%EC%98%A4-%EC%B9%B4%ED%8E%98');
+    expect(r.overlaps.map((o) => o.name)).toEqual(['한빛']);
+  });
+
+  it('apiPattern: 실시간 검색이 돌려준 이름 3개의 평균 길이와 내 이름과 같은 길이 개수', () => {
+    // 하우리오 카페 6글자 · 한우 2글자 · 한빛 2글자 → 평균 3.3(소수 첫째 자리), 4글자(하늘카페)와 같은 길이는 0개
+    expect(r.apiPattern).toEqual({ returned: 3, avgLen: 3.3, sameLen: 0, sameLenPct: 0 });
+  });
+
+  it('외부 데이터(지도·위키)는 넘긴 그대로 결과에 붙는다', () => {
+    const r2 = diagnose({
+      q: '하늘카페',
+      cat: null,
+      search: { ok: true, entities: [] },
+      external: { map: null, wiki: null },
+    });
+    expect(r2.external).toEqual({ map: null, wiki: null });
   });
 });
 

@@ -1,6 +1,9 @@
 // 정적 HTML 조각 — 빌드 때 사전 렌더(src/scripts/prerender.ts)가 쓰는 문자열 페이지.
 // 숫자와 문장은 모두 스냅샷(catalog.ts)에서 나오고, 측정 주·출처를 옆에 적는다.
 // 홈 첫 화면의 구조는 React(App.tsx)와 같은 클래스 이름을 쓴다(index.css 한 벌).
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { HomeStatic } from '../components/HomeStatic';
 import {
   BRANDS,
   BY_KEY,
@@ -9,7 +12,6 @@ import {
   genrankEntityUrl,
   localBrandPath,
   localCategoryPath,
-  METHODOLOGY,
   N,
   SITE,
   SNAPSHOT,
@@ -17,7 +19,7 @@ import {
   WEEK_LABEL,
   type Category,
 } from './catalog';
-import { T, kindsLine, myTraits } from './copy';
+import { T, myTraits } from './copy';
 import { findSimilar } from './diagnose';
 import { features } from './name';
 
@@ -118,46 +120,10 @@ function multiListHtml(limit: number): string {
     .join('');
 }
 
-/** 홈 아래 접힌 '이름 지도' 요약 (React는 HomeMap 컴포넌트가 같은 내용을 그린다) */
-export function homeMapHtml(): string {
-  const top = Math.min(5, STATS.multiCount);
-  return `<details class="name-map">
-  <summary><span class="map-title">이름 지도</span><span class="map-sub">1위 이름 ${N}개의 생김새</span></summary>
-  <div class="map-body">
-    <p class="map-intro">GenRank.com이 1위라고 부른 업종 ${N}개(고유 이름 ${STATS.uniqueTop1}개)를 세어 봤습니다. 측정 주 ${WEEK_LABEL} · 한국어판 · 방법론 ${METHODOLOGY}.</p>
-    ${bucketBars()}
-    <div class="two-col">${charList('첫 글자 상위 10', STATS.firstTop.slice(0, 10))}${charList('끝 글자 상위 10', STATS.lastTop.slice(0, 10))}</div>
-    <p class="kinds-line">${kindsLine(STATS.kinds)}</p>
-    <h3 class="map-h3">여러 업종에서 1위인 이름 ${STATS.multiCount}개 중 ${top}개</h3>
-    <ul class="multi-list">${multiListHtml(top)}</ul>
-    <p class="map-more"><a href="/stats">이름 지도 전체 보기 →</a></p>
-  </div>
-</details>`;
-}
-
-/** 첫 화면(결과 없음) 본문 — 사전 렌더 index.html의 #root 안에 들어간다 */
+/** 첫 화면(결과 없음) 본문 — React 컴포넌트(HomeStatic)를 정적 HTML로 구워 #root 안에 넣는다.
+ *  예시 진단 결과(①~④)·의외의 발견 3·저장/비교/알림 안내가 첫 HTML에 그대로 있다. */
 export function homeBody(): string {
-  return `<div class="page">
-${headerHtml()}
-<main class="main">
-  <section class="hero">
-    <h1 class="hero-title">${esc(T.H1)}</h1>
-    <p class="hero-lead">${esc(T.LEAD)}</p>
-  </section>
-  <form class="form" action="/" method="get" role="search" aria-label="이름 진단">
-    <div class="field">
-      <label class="label" for="q">${esc(T.NAME_LABEL)}</label>
-      <input class="name-input" id="q" name="q" type="text" placeholder="${esc(T.NAME_PLACEHOLDER)}" autocomplete="off" autofocus maxlength="30" minlength="2" required />
-      <p class="hint">${esc(T.NAME_HINT)}</p>
-    </div>
-    <noscript><p class="hint">업종을 고르는 칸은 자바스크립트가 켜졌을 때 보입니다.</p></noscript>
-    <button class="submit" type="submit">${esc(T.SUBMIT)}</button>
-    <p class="measure">${esc(T.MEASURE_LINE)}</p>
-  </form>
-  ${homeMapHtml()}
-</main>
-${footerHtml()}
-</div>`;
+  return renderToStaticMarkup(createElement(HomeStatic));
 }
 
 /* ───────── /stats ───────── */

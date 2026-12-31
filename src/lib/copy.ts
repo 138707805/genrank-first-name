@@ -1,7 +1,7 @@
 // 화면 문구 — 숫자와 사실만 쓴다. 심사 페이지가 '빈말'로 꼽은 표현과 AI 상투어는 쓰지 않는다
 // (src/test/quality.test.ts 가 금지 목록으로 검사한다).
 import { N, STATS, WEEK_LABEL, METHODOLOGY, type Stats } from './catalog';
-import type { DiagnoseResult, OverlapItem, SimilarItem } from './diagnose';
+import type { ApiPattern, DiagnoseResult, OverlapItem, SimilarItem } from './diagnose';
 import { features } from './name';
 
 export const T = {
@@ -37,6 +37,16 @@ export const T = {
   BLOCK3: '패턴',
   BLOCK4: '이렇게 바꿔 보세요',
   BLOCK_CAT: '내 업종 1~3위',
+  EX_KICKER: '예시 진단 결과 · 첫 화면에서 바로',
+  EX_LEAD: '아래는 2026-12-31에 실제 GenRank.com API로 돌린 결과를 같은 코드로 다시 계산한 것입니다. 내 이름을 넣고 [진단하기]를 누르면 이 자리가 내 결과로 바뀝니다.',
+  EX_NOTE: (q: string) => `예시: '${q}'`, 
+  THINK_MAP: '지도에 이미 있는 같은 이름',
+  THINK_WIKI: '이 이름에 들어간 낱말의 뜻',
+  SIM_SNAPSHOT_H: '글자 닮음 — 스냅샷 1~3위 이름 1,905개와 자모 편집거리',
+  SIM_API_H: '실시간 검색 — GenRank /entities/search가 함께 돌려준 이름',
+  SIM_API_EMPTY: 'GenRank 실시간 검색(/entities/search)은 이 이름과 의미·소리가 비슷한 이름을 돌려주지 않았습니다.',
+  SIM_API_OFF: 'GenRank 실시간 검색을 부르지 못해 스냅샷 1~3위 1,905개와의 글자 닮음만 보여 줍니다.',
+  SIM_API_NOTE: '실시간 검색의 match.kind가 semantic(의미 벡터) 또는 sound(같은 소리 뼈대)인 이름과 match.score(0~1)를 백분율로 적었습니다.',
 };
 
 export const blockKicker: Record<1 | 2 | 3 | 4, string> = { 1: '①', 2: '②', 3: '③', 4: '④' };
@@ -167,5 +177,23 @@ export function overlapSentence(o: OverlapItem): string | null {
 
 /** 이름 특징 요약 (예: '한빛커피' → 4글자) */
 export const compactLen = (q: string): number => features(q).len;
+
+/** ISO 시각 → "2026-12-31 11:05 KST" (빌드·브라우저 어디서나 같은 문자열) */
+export function kstStamp(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const k = new Date(d.getTime() + 9 * 3600 * 1000);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${k.getUTCFullYear()}-${p(k.getUTCMonth() + 1)}-${p(k.getUTCDate())} ${p(k.getUTCHours())}:${p(k.getUTCMinutes())} KST`;
+}
+
+export const apiSimilarKind = (kind: 'semantic' | 'sound'): string => (kind === 'semantic' ? '의미 유사' : '소리 유사');
+
+/** ③ 패턴의 '실시간 검색' 줄 — /entities/search 응답을 패턴 진단에도 쓴다 */
+export function apiPatternSentence(ap: ApiPattern | null, len: number, apiOk: boolean): string {
+  if (!apiOk) return 'GenRank 실시간 검색을 부르지 못해 스냅샷 635개 통계만 보여 줍니다.';
+  if (!ap) return 'GenRank 실시간 검색이 돌려준 이름이 없어 스냅샷 635개 1위 이름 통계만 보여 줍니다.';
+  return `GenRank 실시간 검색(/entities/search)이 돌려준 이름 ${ap.returned}개의 평균 길이는 ${ap.avgLen}글자이고, 내 이름과 같은 ${len}글자는 ${ap.sameLen}개(${ap.sameLenPct.toFixed(1)}%)입니다.`;
+}
 
 export const SITE_META_LINE = T.MEASURE_LINE;

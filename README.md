@@ -7,18 +7,44 @@
 - 라이브: <https://genrank-first-name.pages.dev>
 - 이름 지도(통계): <https://genrank-first-name.pages.dev/stats>
 - 측정 주 2026-12-27(일) 시작 · 한국어판 · GenRank.com API v2 · 방법론 7.3
-- **출처: GenRank.com**
+- **출처: GenRank.com** · 지도 데이터 © OpenStreetMap contributors (ODbL 1.0) · 낱말 뜻 한국어 위키백과 (CC BY-SA 4.0)
+
+## 스크린샷 (실제 화면, 2026-12-31)
+
+| 데스크톱 1280×800 | 휴대전화 390×844 |
+|---|---|
+| ![첫 화면 — 데스크톱](docs/screenshots/desktop-1280-home.png) | ![첫 화면 — 모바일](docs/screenshots/mobile-390-home.png) |
+| ![진단 결과 — 데스크톱](docs/screenshots/desktop-1280-result.png) | ![진단 결과 — 모바일](docs/screenshots/mobile-390-result.png) |
+| ![저장함·비교·알림 — 데스크톱](docs/screenshots/desktop-1280-hub.png) | ![저장함·비교·알림 — 모바일](docs/screenshots/mobile-390-hub.png) |
+| ![예시 결과 탭 — 데스크톱](docs/screenshots/desktop-1280-example.png) | ![예시 결과 탭 — 모바일](docs/screenshots/mobile-390-example.png) |
+
+전체 페이지(데스크톱): [docs/screenshots/desktop-1280-home-full.png](docs/screenshots/desktop-1280-home-full.png)
+
+## 첫 화면에 무엇이 있나 (자바스크립트 전 정적 HTML에도 그대로)
+
+`dist/index.html`의 첫 응답(빌드 때 `renderToStaticMarkup`으로 구운 정적 HTML)에는 아래가 **이미 들어 있습니다**. 자바스크립트가 오면 React가 같은 화면을 이어받고, 이름을 넣고 [진단하기]를 누르면 그 자리에서 내 결과로 바뀝니다.
+
+1. **한 줄 예시 진단** — `한빛커피 (카페 및 베이커리)` → ① GenRank 색인에 없음 · 지도 0곳 ② 메가커피 50%(카페 및 베이커리 3위) ③ 4글자 — 1위 이름 635개 중 99개(15.6%) ④ 후보 '한빛'
+2. **예시 진단 결과 ①~④ 전체** — 탭 3개: `한빛커피`(색인에 없는 새 이름) · `숨고`(8개 업종 1위) · `메가커피`(지도 10곳 · 3위). 실제 `/entities/search` 응답과 같은 `diagnose()` 코드로 계산하며, GenRank 브랜드·업종 원문 링크를 그대로 답니다.
+3. **의외의 발견 3** — 1위 이름 635개에서 바로 센 실숫자와 GenRank 원문 링크
+   - 이름에 `커피`가 들어간 1위 이름은 635개 중 **1개**(컴포즈커피). 카페 및 베이커리 1~3위는 컴포즈커피 · 투썸 · 메가커피.
+   - 1위 이름의 첫 글자에서 가장 많은 것은 한글이 아니라 영문 **`C` 20개** (`S` 18 · `아` 18).
+   - **`숨고` 하나가 8개 업종에서 1위** (2개 이상 업종 1위 이름은 63개, 다음은 유니클로 6개).
+4. **다시 올 이유** —
+   - **후보 저장함**: 진단 결과의 [☆ 이 후보 저장] → `localStorage`에 최대 8개(로그인 0 · 서버 저장 0)
+   - **후보 A vs B 나란히 비교**: 저장한 두 후보의 ①~④를 한 표에서 견줌 (저장 전에는 예시 `한빛커피` vs `숨고`)
+   - **다음 주 GenRank 측정 알림**: 측정 주는 일요일 00:00 KST 시작 → 다음 측정 주 `2027-01-03(일)` 09:00 KST 일정을 담은 `.ics` 파일 1클릭 내려받기 + 진단 주소(`/?q=한빛커피&cat=places-cafes`)를 즐겨찾기용으로 안내
 
 ## 무엇을 보여 주나
 
 이름 하나를 넣으면 네 가지를 보여 줍니다.
 
-1. **겹침** — `GET /entities/search`로 지금 이름이 GenRank.com 색인에 있는지, 1위 브랜드와 이름이 같은지, 2개 이상 업종에서 1위인 이름인지 확인합니다(예: 숨고는 8개 업종에서 1위).
-2. **닮음** — 1~3위 이름 1,905개와 견줘 자모 편집거리 60% + 같은 글자 40%로 닮은 이름 5개를 뽑습니다. `한빛커피` → 메가커피 50%(카페 및 베이커리 3위, '커피'가 같음).
-3. **패턴** — 내 이름의 길이·첫 글자·끝 글자·글자 종류가 1위 이름 635개에서 몇 개인지 숫자로 알려 줍니다. `한빛커피` → 4글자 99개(15.6%) · '피'로 끝나는 이름 2개(만개의레시피, 컴포즈커피) · '한'으로 시작하는 이름 6개.
+1. **겹침** — `GET /entities/search`로 지금 이름이 GenRank.com 색인에 있는지, 1위 브랜드와 이름이 같은지, 2개 이상 업종에서 1위인 이름인지 확인합니다(예: 숨고는 8개 업종에서 1위). 같은 블록 아래에 **지도에 이미 있는 같은 이름**(OpenStreetMap)을 붙입니다.
+2. **닮음** — 두 갈래를 나란히 보여 줍니다. ① 1~3위 이름 1,905개와 견준 자모 편집거리 60% + 같은 글자 40%(`한빛커피` → 메가커피 50%, 카페 및 베이커리 3위, '커피'가 같음). ② **같은 `/entities/search` 응답**이 돌려준 의미 유사(`match.kind=semantic`)·소리 유사(`sound`) 이름과 `match.score`(예: `하늘카페` → 하우리오 카페 62%).
+3. **패턴** — 내 이름의 길이·첫 글자·끝 글자·글자 종류가 1위 이름 635개에서 몇 개인지 숫자로 알려 줍니다(`한빛커피` → 4글자 99개(15.6%) · '피'로 끝나는 이름 2개 · '한'으로 시작 6개). 같은 표에 **실시간 검색이 돌려준 이름들의 길이**(예: 20개 평균 6.1글자, 내 이름과 같은 2글자 4개)와 **이름에 든 낱말의 뜻**(한국어 위키백과, `한빛커피` → `커피`)을 더합니다.
 4. **다음 행동** — 겹침·업종 공통 낱말·길이·표기 규칙으로 최대 3개의 바꿔 볼 후보를 제안하고, 누르면 새 이름으로 바로 다시 진단합니다.
 
-업종을 고르면 그 업종 1~3위 이름 3개와 1~3위가 함께 쓰는 낱말, 평균 길이를 함께 보여 줍니다.
+업종을 고르면 그 업종 1~3위 이름 3개와 1~3위가 함께 쓰는 낱말, 평균 길이를 함께 보여 줍니다. 진단 결과 위에는 [☆ 이 후보 저장]과 [진단 주소 복사]가 있습니다.
 
 검색 색인용 정적 페이지도 있습니다.
 
@@ -27,16 +53,28 @@
 - `/b/{이름 slug}` 547개 — 그 이름이 1위인 업종 목록
 - `sitemap.xml` 1,184 URL · `robots.txt` 허용 · 페이지마다 title · meta description · og:image(PNG)
 
+## 외부 공개 데이터 (0원 · 무키 · 서버에서 실시간)
+
+키 없이 실제로 동작하는 공개 데이터 두 곳을 `/api/diagnose` 안에서 GenRank.com 검색과 **동시에** 부릅니다(늘 3곳: GenRank 1회 + 지도 1회 + 위키 1회, 실패해도 나머지 결과는 그대로).
+
+| 데이터 | 무엇을 붙이나 | 약관·출처 | 부르는 법 | 실패 시 |
+|---|---|---|---|---|
+| **OpenStreetMap Nominatim** | 지도에 이미 있는 같은 이름의 가게 — 이름이 정확히 같은 곳만 세고 최대 10곳까지(주소·업태·지도 링크) | ODbL 1.0 · © OpenStreetMap contributors | `GET nominatim.openstreetmap.org/search?q={이름}&countrycodes=kr&format=jsonv2&addressdetails=1&limit=10` · `User-Agent`에 앱 이름 · **1초 1회 간격** · 24시간 캐시 | "지도 조회 결과 없음/실패" 한 줄, 결과는 그대로 |
+| **한국어 위키백과 API** | 이름에 든 낱말의 뜻 — 이름 전체와 앞·뒤 부분 낱말(2글자 이상)을 한 번에 물어, 긴 낱말부터 최대 2개(넘겨주기 따라감 · 30자 미만 문서는 거름) | CC BY-SA 4.0 | `GET ko.wikipedia.org/w/api.php?action=query&titles=…&prop=extracts&exintro=1&explaintext=1&redirects=1` · 7일 캐시 | "위키백과 조회 실패" 한 줄, 결과는 그대로 |
+
+- **키가 필요해 못 쓴 곳(2026-12-31 직접 확인)**: 특허청 KIPRIS Plus 상표 검색(키 없이 `INVALID_REQUEST_PARAMETER_ERROR`), 국립국어원 krdict(한국어기초사전)·우리말샘 OpenAPI(`Unregistered key 020`), 표준국어대사전 웹 API(키 필요). 키를 만들 수 없는 0원 조건이라 위 두 곳으로 갔습니다.
+- 서버(Cloudflare Pages Function)에서만 부르고 브라우저는 `/api/diagnose` 한 곳만 봅니다(CSP `connect-src 'self'`). 보내는 값은 입력한 이름 하나이고 개인정보·IP는 어디에도 저장하지 않습니다.
+- **예시 데이터의 원문**: `data/examples-raw-2026-12-31.json` (GenRank `/entities/search` 응답 원문 + Nominatim + 위키백과 응답 원문) SHA-256 `5f3db1ec8bebc0edce89378640f895eab013ff72476575c44dda0b744ef2a89c`. 앱이 쓰는 축약본은 `src/data/examples.json`(SHA-256 `raw_sha256` 필드에 기록)이고, 예시의 숫자는 이 원문에서 `diagnose()`로 계산합니다.
+
 ## 지킨 선
 
 - **업종 전체 순위 목록 페이지를 두지 않습니다.** 업종 페이지에는 1~3위 이름 3개까지만 싣고 "전체 순위는 GenRank.com에서" 링크를 답니다. 스냅샷 JSON을 통째로 내려받는 경로도 없습니다.
-- **AI 추천 여부·언급률·인용 출처를 표시하지 않습니다.** `/entities/search` 응답의 `score_summary`는 화면에 쓰지 않습니다.
+- **AI 추천 여부·언급률·인용 출처를 표시하지 않습니다.** `/entities/search` 응답의 `score_summary`는 화면에 쓰지 않습니다(예시 데이터에서도 덜어 냄).
 - **GenRank.com API는 서버(Cloudflare Pages Function `/api/diagnose`)에서만 부릅니다.** 키는 Cloudflare 시크릿 `GENRANK_API_KEY`에서만 읽고 브라우저 번들·응답·오류 메시지에 넣지 않습니다. `PUBLIC_` 접두 변수도 쓰지 않습니다.
-- **호출은 진단 1회당 1회**(`/entities/search`)입니다. 업종 찾기·유사도·패턴·통계는 모두 빌드 때 만든 스냅샷 로컬 계산이라 API 0회입니다. IP당 분 30회 제한을 우리 쪽에서 먼저 걸고(GenRank 한도와 같음), 429를 만나면 `Retry-After`만큼(최대 6초) 기다려 1회만 다시 부르고, 그래도 안 되면 스냅샷만으로 결과를 보여 주며 화면에 알립니다.
-- **모든 데이터 옆에 측정 주와 출처를 적습니다.** 화면 끝에 `출처: GenRank.com`, 페이지마다 `측정 주 2026-12-27(일) 시작 · 한국어판 · 방법론 7.3`.
-- 이 결과는 이름 **표기**를 견줘 본 것이며 상표 등록·권리 침해를 판단하지 않습니다.
-- GenRank.com이 AI 서비스 6곳의 답변에 나온 브랜드를 세어 만든 주간 순위이며 품질이나 판매 순위가 아닙니다.
-- 계정·로그인·쿠키·광고·제휴 0, 개인정보를 받지 않습니다.
+- **GenRank 호출은 진단 1회당 1회**(`/entities/search`)입니다. 업종 찾기·글자 닮음·패턴·통계는 빌드 때 만든 스냅샷 로컬 계산이라 API 0회이고, 같은 응답을 의미·소리 유사와 실시간 검색 길이에도 씁니다. IP당 분 30회 제한을 우리 쪽에서 먼저 걸고(GenRank 한도와 같음), 429를 만나면 `Retry-After`만큼(최대 6초) 기다려 1회만 다시 부르고, 그래도 안 되면 스냅샷만으로 결과를 보여 주며 화면에 알립니다.
+- **모든 데이터 옆에 측정 주와 출처를 적습니다.** 화면 끝에 `출처: GenRank.com`, 지도에는 `© OpenStreetMap contributors (ODbL 1.0)`, 위키백과에는 `CC BY-SA 4.0`, 페이지마다 `측정 주 2026-12-27(일) 시작 · 한국어판 · 방법론 7.3`.
+- 이 결과는 이름 **표기**를 견줘 본 것이며 상표 등록·권리 침해를 판단하지 않습니다. 지도 결과는 OpenStreetMap 기여자가 등록한 곳만 담습니다.
+- 저장함·비교·캘린더 알림은 브라우저 안에서만 돕니다(`localStorage` + Blob `.ics`). 계정·로그인·쿠키·광고·제휴 0, 개인정보를 받지 않습니다.
 
 ## 쓴 GenRank.com API 경로
 
@@ -44,7 +82,7 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 
 | 경로 | 언제 | 호출 수 | 쓰는 필드 |
 |---|---|---|---|
-| `GET /entities/search?q={이름}&language=ko&limit=20` | 진단 1회마다 (`/api/diagnose`) | 1 | `entities[].name·slug·type·categories·match.kind` |
+| `GET /entities/search?q={이름}&language=ko&limit=20` | 진단 1회마다 (`/api/diagnose`) | 1 | `entities[].name·slug·type·categories·match.kind·match.score` → ① 겹침(exact·name·alias), ② 닮음(semantic·sound), ③ 패턴(돌려준 이름들의 길이) |
 | `GET /categories?language=ko&limit=1000` | 주 1회 스냅샷 갱신 (`npm run snapshot`) | 1 | `categories[].key·name_ko·level·parent_key·leaders[0..2]` |
 | `GET /runs?language=ko&weeks=4` | 주 1회 스냅샷 갱신 (측정 주 확정) | 1 | `runs[]` 중 `completed`·`national`·`ko` 최신 `week_start` |
 
@@ -53,6 +91,8 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 ## 데이터·스냅샷
 
 - `data/categories-ko.json` — `/categories?language=ko&limit=1000` 응답 원본(657개 업종, 그중 leaders 보유 635개). 기록용이며 사이트가 내려받는 경로는 없습니다.
+- `data/examples-raw-2026-12-31.json` — 예시 진단에 쓰는 실측 응답 원문(GenRank 검색 · Nominatim · 위키백과). SHA-256은 위 '외부 공개 데이터'에 적었습니다.
+- `src/data/examples.json` — 예시 3개의 축약본(검색 엔티티 + 지도·위키 원문). 빌드·서버 번들에 들어갑니다.
 - `src/data/snapshot.json` — 앱이 쓰는 축약본(meta + 635개 업종의 leaders 3개: `slug`, `name`). 빌드·서버 번들에 들어갑니다.
 - 갱신: `GENRANK_API_KEY=... npm run snapshot` → `/runs` + `/categories` 2회 호출 → 검증(총 657 · leaders 보유 635 · 1위 고유 이름 547) → 파일 다시 쓰기 → `npm test` → `npm run build` → 배포.
 - 통계는 모두 스냅샷에서 계산합니다: 1위 이름 635개(고유 547개), 1~3위 이름 1,905개(고유 1,586개), 2개 이상 업종 1위 이름 63개, 길이 분포, 첫·끝 글자, 글자 종류.
@@ -63,9 +103,9 @@ Node 22 · npm · Python 3(Pillow: og:image PNG 만들기) 필요.
 
 ```bash
 npm install
-npm test                 # 단위 시험 48개 (오프라인)
-npm run build            # tsc → vite build → 정적 1,183쪽 + sitemap → og:image 1,184장
-npx wrangler pages dev dist --binding GENRANK_API_KEY=grk_…   # 로컬에서 Pages Function까지
+npm test                 # 단위 시험 79개 (오프라인 · 외부 데이터는 캐시 없이 mock)
+npm run build            # tsc → vite build → 정적 1,183쪽 + sitemap + 홈 정적 HTML → og:image 1,184장
+npx wrangler pages dev dist --ip 127.0.0.1 --binding GENRANK_API_KEY=grk_…   # 로컬에서 Pages Function까지
 ```
 
 - `npm run dev`(Vite)는 화면만 띄웁니다. `/api/diagnose`는 `wrangler pages dev`나 배포본에서 동작합니다.
@@ -83,26 +123,35 @@ npx wrangler pages dev dist --binding GENRANK_API_KEY=grk_…   # 로컬에서 P
 ```
 index.html                 Vite 템플릿 (seo:head / seo:body 자리표시자)
 functions/api/diagnose.ts   Cloudflare Pages Function → /api/diagnose (GET·POST)
+data/                      categories-ko.json(스냅샷 원본) · examples-raw-2026-12-31.json(예시 원문)
+docs/screenshots/          실측 스크린샷 (데스크톱 1280×800 · 휴대전화 390×844)
 src/
-  App.tsx                   첫 화면: 입력 1개 + 업종 고르기 + 결과 4블록 (?q=&cat= 공유·뒤로가기)
-  components/               CategoryPicker(로컬 635개 검색) · ResultView · HomeMap · Chrome
+  App.tsx                   첫 화면: 입력 1개 + 업종 고르기 + 결과 4블록 + 저장 막대 (?q=&cat= 공유·뒤로가기)
+  components/               HomeStatic(정적 첫 화면) · ExamplePanel(예시 3탭+한 줄 요약) · Insights(의외의 발견 3)
+                            RevisitHub(저장함·비교·.ics) · ResultView · CategoryPicker · HomeMap · Chrome
   lib/name.ts               normalize · base · jamo · lev · sim · features
   lib/catalog.ts            스냅샷 로드 · 이름 통계 · 색인 (API 0회)
-  lib/diagnose.ts           4블록 규칙 + 다음 행동(R1~R4)
+  lib/diagnose.ts           4블록 규칙 + 다음 행동(R1~R4) + 실시간 검색(apiSimilar·apiPattern)
+  lib/external.ts           OpenStreetMap Nominatim · 한국어 위키백과 조회 (캐시·간격·시간 제한)
+  lib/example.ts            예시 진단 결과 — 실제 응답으로 diagnose() 를 돌린 값
+  lib/insights.ts           의외의 발견 3 — 스냅샷에서 바로 센 실숫자
+  lib/hub.ts                저장함 · 비교표 · 다음 주 .ics (브라우저 안에서만)
   lib/genrank.ts            /entities/search 호출 (8초 타임아웃, 429 1회 재시도)
-  lib/handle.ts             /api/diagnose 처리 (입력 검증·IP당 분 30회 제한)
+  lib/handle.ts             /api/diagnose 처리 (입력 검증·IP당 분 30회 제한·외부 데이터 동시 조회)
   lib/copy.ts               화면 문구와 문장 만들기
-  lib/seo.ts                정적 HTML: 홈 · /stats · /c · /b · 404 · sitemap
+  lib/seo.ts                정적 HTML: 홈(HomeStatic을 문자열로)·/stats · /c · /b · 404 · sitemap
   index.css                 손 CSS (종이 #F6F2EA · 먹 #1B1B18 · 인주 #C2412B)
 scripts/
   refresh-snapshot.mjs      주간 스냅샷 갱신
   prerender.ts              빌드 뒤 정적 페이지 1,183쪽 + sitemap
   make-og.py                og:image PNG 1,184장 (Pillow)
-src/test/                   name · diagnose · handle · quality (48개)
+src/test/                   name · diagnose · handle · external · hub · home · quality (79개)
 ```
 
 ## 출처와 라이선스
 
 - 데이터: **GenRank.com API v2** (<https://www.genrank.com>) — 측정 주 2026-12-27(일) 시작, 방법론 7.3. 모든 화면에 `출처: GenRank.com`을 적고, GenRank.com이 이 앱을 보증한다고 암시하지 않습니다. GenRank.com 데이터의 권리는 GenRank.com에 있으며 이 저장소는 데이터 지수를 재배포하지 않습니다.
+- 지도: **© OpenStreetMap contributors**, [ODbL 1.0](https://www.openstreetmap.org/copyright). Nominatim은 앱을 알리는 User-Agent, 1초 1회 간격, 캐시로 이용 정책을 지켜 부릅니다.
+- 낱말 뜻: **한국어 위키백과** ([CC BY-SA 4.0](https://ko.wikipedia.org/wiki/%EC%9C%84%ED%82%A4%EB%B0%B1%EA%B3%BC:%EC%A0%80%EC%9E%91%EA%B6%8C)). 요약은 첫 두 문장까지, 150자에서 자릅니다.
 - 코드: MIT (`LICENSE`).
-- AI 도구: 코드·시험·문구 작성에 AI 보조(비서 에이전트)를 썼습니다. 도구 구성은 TypeScript · Vite · React · Cloudflare Pages(Functions) · Pillow 입니다. 숫자와 사실은 GenRank.com API 응답에서 계산했고 시험(`src/test/`)으로 고정했습니다.
+- AI 도구: 코드·시험·문구 작성에 AI 보조(비서 에이전트)를 썼습니다. 도구 구성은 TypeScript · Vite · React · Cloudflare Pages(Functions) · Pillow · Playwright(스크린샷) 입니다. 숫자와 사실은 GenRank.com API 응답과 공개 API 실측값에서 계산했고 시험(`src/test/`)으로 고정했습니다.

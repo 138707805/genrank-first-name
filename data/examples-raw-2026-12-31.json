@@ -1,0 +1,1703 @@
+{
+ "note": "GenRank.com API v2 /entities/search · OpenStreetMap Nominatim · 한국어 위키백과 API 실제 응답 (2026-12-31 조회)",
+ "fetched_at": "2026-12-31T02:01:23+00:00",
+ "names": {
+  "한빛커피": {
+   "search": {
+    "meta": {
+     "api_version": "v2",
+     "language": "ko",
+     "scope": "national",
+     "region_id": null,
+     "methodology_version": "7.3",
+     "week_start": null,
+     "measured_at": null,
+     "generated_at": "2026-12-31T01:41:24.552Z"
+    },
+    "entities": []
+   },
+   "nominatim": {
+    "fetched_at": "2026-12-31T02:01:11+00:00",
+    "url": "https://nominatim.openstreetmap.org/search?q=%ED%95%9C%EB%B9%9B%EC%BB%A4%ED%94%BC&countrycodes=kr&format=jsonv2&addressdetails=1&limit=10&accept-language=ko",
+    "status": 200,
+    "raw": []
+   },
+   "wikipedia": {
+    "fetched_at": "2026-12-31T02:01:12+00:00",
+    "url": "https://ko.wikipedia.org/w/api.php?action=query&titles=%ED%95%9C%EB%B9%9B%EC%BB%A4%ED%94%BC%7C%EB%B9%9B%EC%BB%A4%ED%94%BC%7C%EC%BB%A4%ED%94%BC%7C%ED%95%9C%EB%B9%9B%7C%ED%95%9C%EB%B9%9B%EC%BB%A4&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=max&redirects=1&format=json&formatversion=2",
+    "status": 200,
+    "titles_asked": [
+     "한빛커피",
+     "빛커피",
+     "커피",
+     "한빛",
+     "한빛커"
+    ],
+    "raw": {
+     "batchcomplete": true,
+     "query": {
+      "pages": [
+       {
+        "ns": 0,
+        "title": "한빛커",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr"
+       },
+       {
+        "ns": 0,
+        "title": "빛커피",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr"
+       },
+       {
+        "ns": 0,
+        "title": "한빛커피",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr"
+       },
+       {
+        "pageid": 15907,
+        "ns": 0,
+        "title": "커피",
+        "extract": "커피(영어: coffee, 咖啡, 珈琲, 가배, 문화어: 흑차, 검은차), 커피차 또는 커피음료(영어: coffee beverage)는 커피 나무 열매의 씨(커피콩)를 볶아 가루로 낸 것을 따뜻한 물과 차가운 물 또는 증기로 우려내어 마시는, 쓴맛이 나는 짙은 갈색의 음료이다.\n색이 어둡고 쓴맛이 있으며 약산성인 커피는 주로 카페인 함량으로 인해 인간에게 자극 효과를 준다.",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-28T05:49:24Z",
+        "lastrevid": 43021385,
+        "length": 61210
+       },
+       {
+        "pageid": 1733854,
+        "ns": 0,
+        "title": "한빛",
+        "extract": "박한빛",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-18T14:37:41Z",
+        "lastrevid": 41122466,
+        "length": 1909
+       }
+      ]
+     },
+     "limits": {
+      "extracts": 20
+     }
+    }
+   }
+  },
+  "숨고": {
+   "search": {
+    "meta": {
+     "api_version": "v2",
+     "language": "ko",
+     "scope": "national",
+     "region_id": null,
+     "methodology_version": "7.3",
+     "week_start": null,
+     "measured_at": null,
+     "generated_at": "2026-12-31T01:41:25.188Z"
+    },
+    "entities": [
+     {
+      "id": "bc5f95d7-6010-4d25-9353-f79cc9efd0ce",
+      "slug": "숨고",
+      "name": "숨고",
+      "type": "platform",
+      "aliases": [
+       "숨고",
+       "숨고(Soomgo) 앱",
+       "숨은고수",
+       "숨은고수(숨고)",
+       "숨고 출장세차 전문가 매칭",
+       "숨고 출장세차 전문가 매칭 서비스 숨고",
+       "숨고(soomgo)",
+       "숨고 (Sumgo)",
+       "Soomgo",
+       "숨고 (Soomgo) 앱"
+      ],
+      "website": "soomgo.com",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-home-remodeling",
+        "name_ko": "인테리어 및 리모델링 업체",
+        "name_en": "Remodeling & Interior Contractors",
+        "name_ja": "リフォーム・リノベーション",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-electrical",
+        "name_ko": "전기 공사업체",
+        "name_en": "Electricians",
+        "name_ja": "電気工事",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-plumbing",
+        "name_ko": "배관 및 수도 설비업체",
+        "name_en": "Plumbers",
+        "name_ja": "水道修理・水回りトラブル",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-landscaping",
+        "name_ko": "조경 및 정원관리 업체",
+        "name_en": "Landscaping & Lawn Care",
+        "name_ja": "造園・庭の手入れ",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-roofing",
+        "name_ko": "지붕 공사업체",
+        "name_en": "Roofing Contractors",
+        "name_ja": "屋根修理・屋根工事",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-appliance-repair",
+        "name_ko": "가전 및 전자기기 수리업체",
+        "name_en": "Appliance & Electronics Repair",
+        "name_ja": "家電・スマホ修理",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education-tutoring",
+        "name_ko": "과외 및 개인지도",
+        "name_en": "Tutoring Services",
+        "name_ja": "学習塾",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-pest-control",
+        "name_ko": "방역 및 해충방제 업체",
+        "name_en": "Pest Control Services",
+        "name_ja": "害虫駆除",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-hvac",
+        "name_ko": "냉난방 및 에어컨 설치업체",
+        "name_en": "HVAC & Air Conditioning Services",
+        "name_ja": "エアコン工事・給湯器交換",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-logistics-moving",
+        "name_ko": "이삿짐센터",
+        "name_en": "Moving Companies",
+        "name_ja": "引越し業者",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-cleaning",
+        "name_ko": "청소업체",
+        "name_en": "Cleaning Services",
+        "name_ja": "ハウスクリーニング・家事代行",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-freelance",
+        "name_ko": "프리랜서 및 긱 플랫폼",
+        "name_en": "Freelance & Gig Platforms",
+        "name_ja": "クラウドソーシング・フリーランス",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "services-auto-body",
+        "name_ko": "판금도색 및 외형복원 업체",
+        "name_en": "Auto Body Shops",
+        "name_ja": "板金塗装・キズへこみ修理",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-marketing",
+        "name_ko": "마케팅 및 광고 대행사",
+        "name_en": "Marketing & Advertising Agencies",
+        "name_ja": "広告代理店・Webマーケティング会社",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-move-in",
+        "name_ko": "입주 시공 및 사전점검",
+        "name_en": "Move-in Finishing & Inspection",
+        "name_ja": "入居前施工・内覧点検",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-it",
+        "name_ko": "IT 서비스 및 지원",
+        "name_en": "IT Services & Support",
+        "name_ja": "ITサービス・システム開発",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-fitness-pt",
+        "name_ko": "PT 스튜디오",
+        "name_en": "Personal Training Studios",
+        "name_ja": "パーソナルジム",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home",
+        "name_ko": "홈 서비스",
+        "name_en": "Home Services",
+        "name_ja": "住まいのサービス",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "services-auto-wash",
+        "name_ko": "세차 및 디테일링",
+        "name_en": "Car Wash & Detailing",
+        "name_ja": "洗車・カーコーティング",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-locksmith",
+        "name_ko": "열쇠 및 도어락",
+        "name_en": "Locksmiths & Door Locks",
+        "name_ja": "鍵屋・鍵交換",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-pets-boarding",
+        "name_ko": "반려동물 호텔 및 펫시팅",
+        "name_en": "Pet Boarding & Sitting",
+        "name_ja": "ペットホテル・ペットシッター",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education-music",
+        "name_ko": "음악학원",
+        "name_en": "Music Academies",
+        "name_ja": "音楽教室",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-pets-training",
+        "name_ko": "반려견 훈련",
+        "name_en": "Dog Training",
+        "name_ja": "犬のしつけ教室",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-consulting",
+        "name_ko": "컨설팅 회사",
+        "name_en": "Consulting Firms",
+        "name_ja": "コンサルティング会社",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-pool",
+        "name_ko": "수영장 시공 및 관리업체",
+        "name_en": "Pool Builders & Service",
+        "name_ja": "プール施工・メンテナンス",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-care-babysitting",
+        "name_ko": "베이비시터 및 아이돌봄",
+        "name_en": "Babysitting Services",
+        "name_ja": "ベビーシッター",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-pets-grooming",
+        "name_ko": "반려동물 미용",
+        "name_en": "Pet Grooming Services",
+        "name_ja": "トリミングサロン",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-events-photography",
+        "name_ko": "사진 스튜디오",
+        "name_en": "Photography Studios",
+        "name_ja": "フォトスタジオ",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-auto-repair",
+        "name_ko": "자동차 정비소",
+        "name_en": "Auto Repair Shops",
+        "name_ja": "車検・自動車整備",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-events",
+        "name_ko": "웨딩 및 이벤트 서비스",
+        "name_en": "Wedding & Event Services",
+        "name_ja": "ウェディング・イベント",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "services-realestate-property-management",
+        "name_ko": "부동산 관리업체",
+        "name_en": "Property Management Companies",
+        "name_ja": "賃貸管理・マンション管理",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-handyman",
+        "name_ko": "집수리 기사 서비스",
+        "name_en": "Handyman Services",
+        "name_ja": "便利屋",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-financial-advisors",
+        "name_ko": "재무설계 및 자산관리",
+        "name_en": "Financial Advisors",
+        "name_ja": "ファイナンシャルプランナー・資産運用相談",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education",
+        "name_ko": "교육 서비스",
+        "name_en": "Education Services",
+        "name_ja": "教育サービス",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "services-events-wedding",
+        "name_ko": "웨딩플래너 및 웨딩홀",
+        "name_en": "Wedding Planners & Venues",
+        "name_ja": "結婚式場・ブライダル",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-accounting",
+        "name_ko": "세무회계 사무소",
+        "name_en": "Accounting & Tax Services",
+        "name_ja": "税理士・会計事務所",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-architecture",
+        "name_ko": "건축 설계사무소",
+        "name_en": "Architecture Firms",
+        "name_ja": "建築設計事務所",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education-test-prep",
+        "name_ko": "입시학원",
+        "name_en": "Test Prep Academies",
+        "name_ja": "予備校",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-labor",
+        "name_ko": "노무법인 및 공인노무사",
+        "name_en": "Labor Attorneys",
+        "name_ja": "社会保険労務士",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education-online",
+        "name_ko": "인터넷 강의",
+        "name_en": "Online Courses",
+        "name_ja": "オンライン講座",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "software-finance-tax",
+        "name_ko": "세금 신고 소프트웨어",
+        "name_en": "Tax Preparation Software",
+        "name_ja": "確定申告・税務ソフト",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-painting",
+        "name_ko": "주택 도장업체",
+        "name_en": "House Painters",
+        "name_ja": "外壁塗装",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-logistics",
+        "name_ko": "이사 및 물류 서비스",
+        "name_en": "Moving & Logistics Services",
+        "name_ja": "引越し・物流",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-junk-removal",
+        "name_ko": "폐기물 수거업체",
+        "name_en": "Junk Removal Services",
+        "name_ja": "不用品回収",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-beauty-skincare",
+        "name_ko": "에스테틱 및 피부관리샵",
+        "name_en": "Skin Care & Aesthetic Studios",
+        "name_ja": "エステサロン",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-events-catering",
+        "name_ko": "케이터링 업체",
+        "name_en": "Catering Services",
+        "name_ja": "ケータリング",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-home-security",
+        "name_ko": "홈시큐리티 업체",
+        "name_en": "Home Security Providers",
+        "name_ja": "ホームセキュリティ",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-professional-patent",
+        "name_ko": "특허사무소 및 변리사",
+        "name_en": "Patent Attorneys",
+        "name_ja": "弁理士・特許事務所",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-education-language",
+        "name_ko": "외국어학원",
+        "name_en": "Foreign Language Academies",
+        "name_ja": "語学スクール（英語以外）",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.2775,
+       "trials_4w": 3701,
+       "mentions_4w": 1027,
+       "questions": 208
+      },
+      "match": {
+       "kind": "exact",
+       "score": 1
+      }
+     },
+     {
+      "id": "a413bad0-85bf-4822-b6a1-2f071d062903",
+      "slug": "숨고-soomgo-비즈니스",
+      "name": "숨고 (Soomgo) 비즈니스",
+      "type": "services marketplace",
+      "aliases": [
+       "숨고 (Soomgo) 비즈니스"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-professional",
+        "name_ko": "전문 서비스",
+        "name_en": "Professional Services",
+        "name_ja": "専門サービス",
+        "level": 2,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "b2f19af4-082e-4e1e-a889-d32e993e9f75",
+      "slug": "숨고-펫-미용",
+      "name": "숨고 (펫 미용)",
+      "type": "pet grooming marketplace",
+      "aliases": [
+       "숨고 (펫 미용)"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-pets-grooming",
+        "name_ko": "반려동물 미용",
+        "name_en": "Pet Grooming Services",
+        "name_ja": "トリミングサロン",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "5980ec1b-1beb-43bb-90bb-81c7d952b436",
+      "slug": "숨고-인조잔디-시공",
+      "name": "숨고 인조잔디 시공",
+      "type": "service platform",
+      "aliases": [
+       "숨고 인조잔디 시공"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-home-landscaping",
+        "name_ko": "조경 및 정원관리 업체",
+        "name_en": "Landscaping & Lawn Care",
+        "name_ja": "造園・庭の手入れ",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "076ca55c-bf52-48ce-aafd-a4e6462020ca",
+      "slug": "숨고-입주-사전점검-대행",
+      "name": "숨고 입주 사전점검 대행",
+      "type": "service",
+      "aliases": [
+       "숨고 입주 사전점검 대행"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-home-move-in",
+        "name_ko": "입주 시공 및 사전점검",
+        "name_en": "Move-in Finishing & Inspection",
+        "name_ja": "入居前施工・内覧点検",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "1e46a971-6849-49e0-8a73-9e901adb5306",
+      "slug": "숨고-컴퓨터-수리",
+      "name": "숨고 컴퓨터 수리",
+      "type": "computer repair service",
+      "aliases": [
+       "숨고 컴퓨터 수리"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-home-appliance-repair",
+        "name_ko": "가전 및 전자기기 수리업체",
+        "name_en": "Appliance & Electronics Repair",
+        "name_ja": "家電・スマホ修理",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "ee107148-b3ff-46f2-80e6-22c3c79da3b5",
+      "slug": "숨고의-자동차-외형복원-카테고리",
+      "name": "숨고의 자동차 외형복원 카테고리",
+      "type": "platform category",
+      "aliases": [
+       "숨고의 자동차 외형복원 카테고리"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-auto-body",
+        "name_ko": "판금도색 및 외형복원 업체",
+        "name_en": "Auto Body Shops",
+        "name_ja": "板金塗装・キズへこみ修理",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.3333,
+       "trials_4w": 3,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "c938f3a7-e984-4205-8b61-4ace295702b6",
+      "slug": "숨고-골프-레슨",
+      "name": "숨고 골프 레슨",
+      "type": "golf lesson marketplace",
+      "aliases": [
+       "숨고 골프 레슨"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "67a847e9-e462-4e52-bb7e-f9f8b8940491",
+      "slug": "숨고-누수-탐지",
+      "name": "숨고 누수 탐지",
+      "type": "home services platform",
+      "aliases": [
+       "숨고 누수 탐지"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "a62df583-9d20-46ad-b9f6-88d8f8202542",
+      "slug": "숨고-에어컨-설치-고수-전국",
+      "name": "숨고 에어컨 설치 고수(전국)",
+      "type": "air-conditioner installation service",
+      "aliases": [
+       "숨고 에어컨 설치 고수(전국)"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "bc722663-8503-4876-b7f6-e894d6feba1f",
+      "slug": "숨고-자동차-정비",
+      "name": "숨고 자동차 정비",
+      "type": "platform",
+      "aliases": [
+       "숨고 자동차 정비",
+       "Soomgo Car Repair"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "f332e433-a4d8-47f5-adc0-5743591c60c8",
+      "slug": "숨고-조경공사",
+      "name": "숨고 조경공사",
+      "type": "home improvement service",
+      "aliases": [
+       "숨고 조경공사",
+       "숨고 조경 공사"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "bbeb7666-ff16-48ea-9930-7798e346e84b",
+      "slug": "숨고-해충방역",
+      "name": "숨고 해충방역",
+      "type": "pest control service",
+      "aliases": [
+       "숨고 해충방역"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "55abd6bd-5545-4df7-a2c6-f323fe390942",
+      "slug": "숨고페이",
+      "name": "숨고페이",
+      "type": "financial service",
+      "aliases": [
+       "숨고페이"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "d8d3ba2e-b056-47ee-b250-67328e6dab47",
+      "slug": "샘-커",
+      "name": "샘 커",
+      "type": "person",
+      "aliases": [
+       "샘 커"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.64
+      }
+     },
+     {
+      "id": "d97ffbc8-cc28-49ba-afc1-8c5032466a5a",
+      "slug": "hs홈케어",
+      "name": "HS홈케어",
+      "type": "organization",
+      "aliases": [
+       "HS홈케어",
+       "hs-care.com"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.533
+      }
+     },
+     {
+      "id": "b0e0f224-1496-4ab1-b1f7-9b3eb1c24f47",
+      "slug": "소마코",
+      "name": "소마코",
+      "type": "marketing agency",
+      "aliases": [
+       "소마코"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.533
+      }
+     },
+     {
+      "id": "bd35b4cb-1fc7-45ae-8e96-b6b298fd59d3",
+      "slug": "sm-c-c",
+      "name": "SM C&C",
+      "type": "organization",
+      "aliases": [
+       "SM C&C",
+       "SM Culture & Contents"
+      ],
+      "website": "smcultureandcontents.com",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "services-professional-marketing",
+        "name_ko": "마케팅 및 광고 대행사",
+        "name_en": "Marketing & Advertising Agencies",
+        "name_ja": "広告代理店・Webマーケティング会社",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "orgs-media",
+        "name_ko": "미디어 및 엔터테인먼트",
+        "name_en": "Media & Entertainment",
+        "name_ja": "メディア・エンタメ企業",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "orgs-brands",
+        "name_ko": "브랜드",
+        "name_en": "Brands",
+        "name_ja": "ブランド",
+        "level": 2,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0748,
+       "trials_4w": 147,
+       "mentions_4w": 11,
+       "questions": 7
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.48
+      }
+     },
+     {
+      "id": "fcf239c4-ece3-4229-9f73-0daeb27ea710",
+      "slug": "samc",
+      "name": "SAMC",
+      "type": "veterinary medical center",
+      "aliases": [
+       "SAMC"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.48
+      }
+     },
+     {
+      "id": "8d6d3a9d-1ab8-406b-9e77-77108680ab1e",
+      "slug": "삼구",
+      "name": "삼구",
+      "type": "organization",
+      "aliases": [
+       "삼구"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "sound",
+       "score": 0.48
+      }
+     }
+    ]
+   },
+   "nominatim": {
+    "fetched_at": "2026-12-31T02:01:13+00:00",
+    "url": "https://nominatim.openstreetmap.org/search?q=%EC%88%A8%EA%B3%A0&countrycodes=kr&format=jsonv2&addressdetails=1&limit=10&accept-language=ko",
+    "status": 200,
+    "raw": []
+   },
+   "wikipedia": {
+    "fetched_at": "2026-12-31T02:01:14+00:00",
+    "url": "https://ko.wikipedia.org/w/api.php?action=query&titles=%EC%88%A8%EA%B3%A0&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=max&redirects=1&format=json&formatversion=2",
+    "status": 200,
+    "titles_asked": [
+     "숨고"
+    ],
+    "raw": {
+     "batchcomplete": true,
+     "query": {
+      "pages": [
+       {
+        "pageid": 2677154,
+        "ns": 0,
+        "title": "숨고",
+        "extract": "숨고는 2015년 10월 대한민국 서울에서 김로빈이 대표로 있는 IT 모바일 서비스 제공 업체 브레이브 모바일이 출시한 생활서비스 매칭 서비스 플랫폼이다. 2015년 서비스 런칭 초기에는 과외, 레슨 등 오프라인 일부 카테고리에서만 서비스를 제공하였으나, 2017년 이후 온,오프라인 생활서비스 전반으로 서비스 영역을 확장하였다.",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-27T12:16:26Z",
+        "lastrevid": 41303795,
+        "length": 2253
+       }
+      ]
+     },
+     "limits": {
+      "extracts": 20
+     }
+    }
+   }
+  },
+  "메가커피": {
+   "search": {
+    "meta": {
+     "api_version": "v2",
+     "language": "ko",
+     "scope": "national",
+     "region_id": null,
+     "methodology_version": "7.3",
+     "week_start": null,
+     "measured_at": null,
+     "generated_at": "2026-12-31T01:41:25.581Z"
+    },
+    "entities": [
+     {
+      "id": "b557293f-367b-434c-88a3-cf06f963bd3d",
+      "slug": "메가커피",
+      "name": "메가커피",
+      "type": "coffee chain",
+      "aliases": [
+       "메가커피",
+       "메가MGC커피",
+       "메가MGC커피 (Mega Coffee)",
+       "Mega Coffee"
+      ],
+      "website": "mega-mgccoffee.com",
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "places-cafes",
+        "name_ko": "카페 및 베이커리",
+        "name_en": "Cafes & Bakeries",
+        "name_ja": "カフェ・ベーカリー",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "products-food-coffee",
+        "name_ko": "커피",
+        "name_en": "Coffee",
+        "name_ja": "コーヒー",
+        "level": 3,
+        "geo_mode": null
+       },
+       {
+        "key": "services-restaurant-brands",
+        "name_ko": "외식 프랜차이즈",
+        "name_en": "Restaurant Chains",
+        "name_ja": "外食チェーン",
+        "level": 2,
+        "geo_mode": null
+       },
+       {
+        "key": "orgs-brands",
+        "name_ko": "브랜드",
+        "name_en": "Brands",
+        "name_ja": "ブランド",
+        "level": 2,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.4795,
+       "trials_4w": 171,
+       "mentions_4w": 82,
+       "questions": 8
+      },
+      "match": {
+       "kind": "exact",
+       "score": 1
+      }
+     },
+     {
+      "id": "22e547d7-ed7b-40f1-ad51-23985a0413ea",
+      "slug": "메가커피-디카페인",
+      "name": "메가커피 디카페인",
+      "type": "coffee product",
+      "aliases": [
+       "메가커피 디카페인"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [
+       {
+        "key": "products-food-coffee",
+        "name_ko": "커피",
+        "name_en": "Coffee",
+        "name_ja": "コーヒー",
+        "level": 3,
+        "geo_mode": null
+       }
+      ],
+      "score_summary": {
+       "inclusion_rate_4w": 0.0417,
+       "trials_4w": 24,
+       "mentions_4w": 1,
+       "questions": 1
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "664c3d61-fc72-49e9-b274-3246ec438b2b",
+      "slug": "메가커피-배민-픽업",
+      "name": "메가커피 배민 픽업",
+      "type": "delivery service",
+      "aliases": [
+       "메가커피 배민 픽업"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "15dd6b6a-9894-4ea8-89b3-dbb071d2479d",
+      "slug": "메가커피-요거트-아이스크림",
+      "name": "메가커피 요거트 아이스크림",
+      "type": "ice cream",
+      "aliases": [
+       "메가커피 요거트 아이스크림"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     },
+     {
+      "id": "5ff24b63-f099-426c-ac35-311521477fce",
+      "slug": "메가커피-원두",
+      "name": "메가커피 원두",
+      "type": "coffee product",
+      "aliases": [
+       "메가커피 원두"
+      ],
+      "website": null,
+      "region_id": null,
+      "parent_entity_id": null,
+      "categories": [],
+      "score_summary": {
+       "inclusion_rate_4w": null,
+       "trials_4w": 0,
+       "mentions_4w": 0,
+       "questions": 0
+      },
+      "match": {
+       "kind": "name",
+       "score": 0.9
+      }
+     }
+    ]
+   },
+   "nominatim": {
+    "fetched_at": "2026-12-31T02:01:15+00:00",
+    "url": "https://nominatim.openstreetmap.org/search?q=%EB%A9%94%EA%B0%80%EC%BB%A4%ED%94%BC&countrycodes=kr&format=jsonv2&addressdetails=1&limit=10&accept-language=ko",
+    "status": 200,
+    "raw": [
+     {
+      "place_id": 222687720,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 13175766979,
+      "lat": "37.4974926",
+      "lon": "127.1473998",
+      "category": "shop",
+      "type": "pastry",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "shop",
+      "name": "메가커피",
+      "display_name": "메가커피, 1, 마천로41길, 마천동, 마천2동, 송파구, 서울특별시, 05755, 대한민국",
+      "address": {
+       "shop": "메가커피",
+       "house_number": "1",
+       "road": "마천로41길",
+       "quarter": "마천동",
+       "suburb": "마천2동",
+       "borough": "송파구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "05755",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.4974426",
+       "37.4975426",
+       "127.1473498",
+       "127.1474498"
+      ]
+     },
+     {
+      "place_id": 222292266,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12060467384,
+      "lat": "37.4928926",
+      "lon": "127.1447126",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 504, 오금로, 거여동, 거여2동, 송파구, 서울특별시, 05773, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "house_number": "504",
+       "road": "오금로",
+       "quarter": "거여동",
+       "suburb": "거여2동",
+       "borough": "송파구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "05773",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.4928426",
+       "37.4929426",
+       "127.1446626",
+       "127.1447626"
+      ]
+     },
+     {
+      "place_id": 222417488,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12845370746,
+      "lat": "37.4990172",
+      "lon": "127.1028357",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 송파대로37길, 석촌동, 가락1동, 송파구, 서울특별시, 05690, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "송파대로37길",
+       "quarter": "석촌동",
+       "suburb": "가락1동",
+       "borough": "송파구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "05690",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.4989672",
+       "37.4990672",
+       "127.1027857",
+       "127.1028857"
+      ]
+     },
+     {
+      "place_id": 222700054,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 3861498119,
+      "lat": "37.5610945",
+      "lon": "126.9821182",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 명동8나길, 충무로1가, 명동, 중구, 서울특별시, 04535, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "명동8나길",
+       "quarter": "충무로1가",
+       "suburb": "명동",
+       "borough": "중구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "04535",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.5610445",
+       "37.5611445",
+       "126.9820682",
+       "126.9821682"
+      ]
+     },
+     {
+      "place_id": 222326490,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12397266081,
+      "lat": "37.6756110",
+      "lon": "127.0550829",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 동일로, 상계1동, 노원구, 서울특별시, 01606, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "동일로",
+       "suburb": "상계1동",
+       "borough": "노원구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "01606",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.6755610",
+       "37.6756610",
+       "127.0550329",
+       "127.0551329"
+      ]
+     },
+     {
+      "place_id": 222032551,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12455393897,
+      "lat": "37.6128681",
+      "lon": "127.0271201",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 숭인로13길, 미아동, 송천동, 강북구, 서울특별시, 02727, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "숭인로13길",
+       "quarter": "미아동",
+       "suburb": "송천동",
+       "borough": "강북구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "02727",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.6128181",
+       "37.6129181",
+       "127.0270701",
+       "127.0271701"
+      ]
+     },
+     {
+      "place_id": 231169912,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 4355543392,
+      "lat": "37.5524598",
+      "lon": "126.9213607",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 39, 잔다리로6길, 홍대, 서교동, 마포구, 서울특별시, 04039, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "house_number": "39",
+       "road": "잔다리로6길",
+       "neighbourhood": "홍대",
+       "quarter": "서교동",
+       "suburb": "서교동",
+       "borough": "마포구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "04039",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.5524098",
+       "37.5525098",
+       "126.9213107",
+       "126.9214107"
+      ]
+     },
+     {
+      "place_id": 222630813,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12744641117,
+      "lat": "37.5631125",
+      "lon": "126.9214813",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 연남로, 연남동, 마포구, 서울특별시, 03984, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "연남로",
+       "quarter": "연남동",
+       "suburb": "연남동",
+       "borough": "마포구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "03984",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.5630625",
+       "37.5631625",
+       "126.9214313",
+       "126.9215313"
+      ]
+     },
+     {
+      "place_id": 222366977,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 11533572927,
+      "lat": "37.5062432",
+      "lon": "127.0981661",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 188, 석촌호수로, 석촌동, 잠실3동, 송파구, 서울특별시, 05612, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "house_number": "188",
+       "road": "석촌호수로",
+       "quarter": "석촌동",
+       "suburb": "잠실3동",
+       "borough": "송파구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "05612",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.5061932",
+       "37.5062932",
+       "127.0981161",
+       "127.0982161"
+      ]
+     },
+     {
+      "place_id": 222708801,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 12071112572,
+      "lat": "37.5699800",
+      "lon": "126.9863990",
+      "category": "amenity",
+      "type": "cafe",
+      "place_rank": 30,
+      "importance": 7.29800869763793e-05,
+      "addresstype": "amenity",
+      "name": "메가커피",
+      "display_name": "메가커피, 종로 자전거 전용로, 종로2가, 관철동, 종로1·2·3·4가동, 종로구, 서울특별시, 03189, 대한민국",
+      "address": {
+       "amenity": "메가커피",
+       "road": "종로 자전거 전용로",
+       "neighbourhood": "종로2가",
+       "quarter": "관철동",
+       "suburb": "종로1·2·3·4가동",
+       "borough": "종로구",
+       "city": "서울특별시",
+       "ISO3166-2-lvl4": "KR-11",
+       "postcode": "03189",
+       "country": "대한민국",
+       "country_code": "kr"
+      },
+      "boundingbox": [
+       "37.5699300",
+       "37.5700300",
+       "126.9863490",
+       "126.9864490"
+      ]
+     }
+    ]
+   },
+   "wikipedia": {
+    "fetched_at": "2026-12-31T02:01:16+00:00",
+    "url": "https://ko.wikipedia.org/w/api.php?action=query&titles=%EB%A9%94%EA%B0%80%EC%BB%A4%ED%94%BC%7C%EA%B0%80%EC%BB%A4%ED%94%BC%7C%EC%BB%A4%ED%94%BC%7C%EB%A9%94%EA%B0%80%7C%EB%A9%94%EA%B0%80%EC%BB%A4&prop=extracts%7Cinfo&exintro=1&explaintext=1&exsentences=2&exlimit=max&redirects=1&format=json&formatversion=2",
+    "status": 200,
+    "titles_asked": [
+     "메가커피",
+     "가커피",
+     "커피",
+     "메가",
+     "메가커"
+    ],
+    "raw": {
+     "batchcomplete": true,
+     "query": {
+      "redirects": [
+       {
+        "from": "메가커피",
+        "to": "메가MGC커피"
+       }
+      ],
+      "pages": [
+       {
+        "ns": 0,
+        "title": "메가커",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr"
+       },
+       {
+        "ns": 0,
+        "title": "가커피",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr"
+       },
+       {
+        "pageid": 15907,
+        "ns": 0,
+        "title": "커피",
+        "extract": "커피(영어: coffee, 咖啡, 珈琲, 가배, 문화어: 흑차, 검은차), 커피차 또는 커피음료(영어: coffee beverage)는 커피 나무 열매의 씨(커피콩)를 볶아 가루로 낸 것을 따뜻한 물과 차가운 물 또는 증기로 우려내어 마시는, 쓴맛이 나는 짙은 갈색의 음료이다.\n색이 어둡고 쓴맛이 있으며 약산성인 커피는 주로 카페인 함량으로 인해 인간에게 자극 효과를 준다.",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-28T05:49:24Z",
+        "lastrevid": 43021385,
+        "length": 61210
+       },
+       {
+        "pageid": 31815,
+        "ns": 0,
+        "title": "메가",
+        "extract": "메가(mega)는 SI 단위계에서 100만을 나타내는 접두어이다. 이는 그리스어의 '크다'를 뜻하는 μεγας(메가스)에서 온 말이다.",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-27T12:15:37Z",
+        "lastrevid": 41236833,
+        "length": 414
+       },
+       {
+        "pageid": 3662787,
+        "ns": 0,
+        "title": "메가MGC커피",
+        "extract": "메가MGC커피는 대한민국의 저가 커피 체인점이다. 프랜차이즈 형식으로 운영되며, 2015년에 설립되었고, 저렴한 가격으로 학생과 젊은 층 사이에서 인기를 끌고 있다.",
+        "contentmodel": "wikitext",
+        "pagelanguage": "ko",
+        "pagelanguagehtmlcode": "ko",
+        "pagelanguagedir": "ltr",
+        "touched": "2026-12-27T12:17:25Z",
+        "lastrevid": 42767247,
+        "length": 10139
+       }
+      ]
+     },
+     "limits": {
+      "extracts": 20
+     }
+    }
+   }
+  }
+ }
+}
