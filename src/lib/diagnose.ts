@@ -19,6 +19,7 @@ import {
   WEEK_START,
   type Stats,
 } from './catalog';
+import type { MapLookup, WikiLookup } from './external';
 import type { SearchEntity, SearchOutcome } from './genrank';
 import { compareKey, features, longestCommonSubstring, normalize, sim } from './name';
 
@@ -55,12 +56,30 @@ export interface OverlapItem {
   sameName: boolean;
 }
 
-export interface SoundItem {
+/** GenRank 실시간 /entities/search 가 돌려준 의미·소리 유사 이름 (match.kind = semantic | sound) */
+export interface ApiSimilarItem {
   name: string;
+  kind: 'semantic' | 'sound';
+  score: number;
   type: string | null;
   slug: string;
+  categories: { key: string; name_ko: string }[];
   entityUrl: string;
   brandPath: string | null;
+}
+
+/** GenRank 실시간 검색이 돌려준 이름들로 본 패턴 — API 응답을 ③ 패턴에도 쓴다 */
+export interface ApiPattern {
+  returned: number;
+  avgLen: number;
+  sameLen: number;
+  sameLenPct: number;
+}
+
+/** 외부 공개 데이터 (OpenStreetMap 지도 · 한국어 위키백과). 못 부르면 null */
+export interface ExternalInfo {
+  map: MapLookup | null;
+  wiki: WikiLookup | null;
 }
 
 export interface SimilarItem {
@@ -139,7 +158,12 @@ export interface DiagnoseResult {
   methodology: string;
   api: { ok: boolean; code?: string; retryAfter?: number };
   overlaps: OverlapItem[];
-  sound: SoundItem[];
+  /** 실시간 /entities/search 의 semantic·sound 일치 (최대 4개) */
+  apiSimilar: ApiSimilarItem[];
+  /** 실시간 /entities/search 가 돌려준 이름들의 길이 요약 (없으면 null) */
+  apiPattern: ApiPattern | null;
+  /** 지도(OpenStreetMap) · 위키백과 실시간 조회 결과 */
+  external: ExternalInfo;
   /** 지금 이름과 똑같은 1위 브랜드가 있는가 */
   sameAsTop1: boolean;
   /** 겹침 결과 중 2개 이상 업종에서 1위인 이름 (가장 많은 것) */
@@ -361,6 +385,8 @@ export interface DiagnoseInput {
   q: string;
   cat?: string | null;
   search: SearchOutcome;
+  /** 외부 공개 데이터 조회 결과 (없으면 null 로 둔다) */
+  external?: Partial<ExternalInfo> | null;
 }
 
 export function diagnose(input: DiagnoseInput): DiagnoseResult {
@@ -377,22 +403,23 @@ export function diagnose(input: DiagnoseInput): DiagnoseResult {
     : { ok: false, code: search.code, ...(search.retryAfter !== undefined ? { retryAfter: search.retryAfter } : {}) };
 
   const overlaps: OverlapItem[] = [];
-  const sound: SoundItem[] = [];
+  const apiSimilar: ApiSimilarItem[] = [];
   if (search.ok) {
     for (const e of entities) {
       const kind = e.match?.kind ?? '';
       if (kind === 'exact' || kind === 'name' || kind === 'alias') {
         if (overlaps.length < 5) overlaps.push(toOverlap(e, qKey));
-      } else if (kind === 'sound') {
-        if (sound.length < 2) {
-          sound.push({
-            name: e.name,
-            type: e.type ?? null,
-            slug: e.slug,
-            entityUrl: genrankEntityUrl(e.slug),
-            brandPath: BRANDS.has(e.slug) ? localBrandPath(e.slug) : null,
-          });
-        }
+      } else if (kind === 'semantic' || kind === 'sound') {
+        apiSimilar.push({
+          name: e.name,
+          kind,
+          score: Math.round((e.match?.score ?? 0) * 100) / 100,
+          type: e.type ?? null,
+          slug: e.slug,
+          categories: (e.categories ?? []).map((c) => ({ key: c.key, name_ko: c.name_ko })),
+          entityUrl: genrankEntityUrl(e.slug),
+          brandPath: BRANDS.has(e.slug) ? localBrandPath(e.slug) : null,
+        });
       }
     }
     // API 색인에 없더라도 스냅샷 1위 이름과 똑같으면 겹침으로 보여 준다
@@ -425,12 +452,32 @@ export function diagnose(input: DiagnoseInput): DiagnoseResult {
     }
   }
 
-  // ② 닮음 — 1~3위 이름 1,905개와 견줘 본다 (API 0회)
+  // ② 닮음 — 실시간 검색이 돌려준 의미·소리 유사(의미 먼저, 점수 높은 순) + 스냅샷 1~3위 1,905개와 견줌
+  apiSimilar.sort((a, b) =>
+    a.kind === b.kind ? b.score - a.score : a.kind === 'semantic' ? -1 : 1,
+  );
+  const topApiSimilar = apiSimilar.slice(0, 4);
+
+  // ③ 패턴 — 실시간 검색이 돌려준 이름들의 길이도 함께 센다
+  let apiPattern: ApiPattern | null = null;
+  if (search.ok && entities.length > 0) {
+    const lens = entities.map((e) => features(e.name).len);
+    const sum = lens.reduce((a, b) => a + b, 0);
+    const sameLen = lens.filter((l) => l === f.len).length;
+    apiPattern = {
+      returned: entities.length,
+      avgLen: Math.round((sum / lens.length) * 10) / 10,
+      sameLen,
+      sameLenPct: pct(sameLen, entities.length),
+    };
+  }
+
   const topSimilar = findSimilar(q, 5);
 
   const pattern = buildPattern(q);
   const catInfo = buildCatInfo(cat);
   const suggestions = buildSuggestions(q, cat, topSimilar, catInfo);
+  const external: ExternalInfo = { map: input.external?.map ?? null, wiki: input.external?.wiki ?? null };
 
   return {
     q,
@@ -440,7 +487,9 @@ export function diagnose(input: DiagnoseInput): DiagnoseResult {
     methodology: METHODOLOGY,
     api,
     overlaps,
-    sound,
+    apiSimilar: topApiSimilar,
+    apiPattern,
+    external,
     sameAsTop1,
     multiTop1,
     similar: topSimilar,

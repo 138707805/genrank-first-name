@@ -2,10 +2,13 @@ import React from 'react';
 import { WEEK_LABEL, genrankCategoryUrl } from '../lib/catalog';
 import {
   T,
+  apiPatternSentence,
+  apiSimilarKind,
   blockKicker,
   catRangeSentence,
   charSentence,
   kindsLine,
+  kstStamp,
   lenSentence,
   multiTop1Sentence,
   myTraits,
@@ -16,6 +19,7 @@ import {
   topCharSentence,
 } from '../lib/copy';
 import type { DiagnoseResponse, OverlapItem, SimilarItem } from '../lib/diagnose';
+import type { MapLookup, WikiLookup } from '../lib/external';
 
 function SimName({ name, shared }: { name: string; shared: string }) {
   const parts = splitShared(name, shared);
@@ -108,16 +112,112 @@ function SimilarRow({ s, qLen, onNav }: { s: SimilarItem; qLen: number; onNav: (
   );
 }
 
+/** ① 겹침 아래 — OpenStreetMap에서 같은 이름으로 찾은 실제 가게 (0원·무키 지도 데이터) */
+function MapBlock({ map, q }: { map: MapLookup | null; q: string }) {
+  return (
+    <div className="ext ext-map">
+      <h3 className="sub-h">
+        {T.THINK_MAP}
+        <span className="ext-src">OpenStreetMap · ODbL 1.0 · 키 없이 조회</span>
+      </h3>
+      {!map ? (
+        <p className="state state-sm">지도 조회 결과가 없습니다.</p>
+      ) : !map.ok ? (
+        <p className="state state-sm">
+          지도(OpenStreetMap)를 부르지 못했습니다. 잠시 뒤 다시 시도해 주세요.{' '}
+          <a className="out-link" href={map.searchUrl} target="_blank" rel="noopener noreferrer">
+            OpenStreetMap에서 직접 보기 →
+          </a>
+        </p>
+      ) : map.count === 0 ? (
+        <p className="state state-sm">
+          OpenStreetMap에서 &apos;{q}&apos;라는 이름으로 찾은 곳은 <strong>0곳</strong>입니다
+          {map.returned > 0 ? ` (이름이 비슷한 곳 ${map.returned}곳은 뺐습니다)` : ''}.{' '}
+          <a className="out-link" href={map.searchUrl} target="_blank" rel="noopener noreferrer">
+            지도에서 직접 보기 →
+          </a>
+        </p>
+      ) : (
+        <>
+          <p className="state state-sm">
+            OpenStreetMap에서 &apos;{q}&apos;라는 이름으로 찾은 곳이 <strong>{map.count}곳</strong> 있습니다. GenRank 1위에 없어도 실제 동네에 이미 쓰는
+            이름입니다.
+          </p>
+          <ul className="map-list">
+            {map.places.map((p, i) => (
+              <li key={`${p.osmUrl}-${i}`}>
+                <span className="map-name">{p.name}</span>
+                <span className="map-kind">{p.kind}</span>
+                <span className="map-addr">{p.address}</span>
+                <a className="out-link" href={p.osmUrl} target="_blank" rel="noopener noreferrer">
+                  지도 →
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="ext-meta">
+            © OpenStreetMap contributors (ODbL 1.0) · 조회 {kstStamp(map.fetchedAt)} · 결과 최대 10곳까지 조회 ·{' '}
+            <a className="out-link" href={map.searchUrl} target="_blank" rel="noopener noreferrer">
+              지도에서 직접 보기 →
+            </a>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** ③ 패턴 아래 — 한국어 위키백과에서 찾은 이름 속 낱말의 뜻 (0원·무키) */
+function WikiBlock({ wiki, q }: { wiki: WikiLookup | null; q: string }) {
+  return (
+    <div className="ext ext-wiki">
+      <h3 className="sub-h">
+        {T.THINK_WIKI}
+        <span className="ext-src">한국어 위키백과 · CC BY-SA 4.0 · 키 없이 조회</span>
+      </h3>
+      {!wiki ? (
+        <p className="state state-sm">위키백과 조회 결과가 없습니다.</p>
+      ) : !wiki.ok ? (
+        <p className="state state-sm">한국어 위키백과를 부르지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>
+      ) : wiki.words.length === 0 ? (
+        <p className="state state-sm">
+          한국어 위키백과에서 &apos;{q}&apos;와 그 안의 낱말 {wiki.checked}개를 찾아봤지만 문서가 없습니다.
+        </p>
+      ) : (
+        <ul className="wiki-list">
+          {wiki.words.map((w) => (
+            <li key={w.title}>
+              <a className="wiki-word" href={w.url} target="_blank" rel="noopener noreferrer">
+                {w.word}
+                {w.word !== w.title ? ` → ${w.title}` : ''} (위키백과) →
+              </a>
+              <p className="wiki-sum">{w.summary}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {wiki?.ok && (
+        <p className="ext-meta">
+          한국어 위키백과 (CC BY-SA 4.0) · 조회 {kstStamp(wiki.fetchedAt)} · 낱말 {wiki.checked}개 확인
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ResultView({
   r,
   loading,
   onNav,
   onRetry,
+  idPrefix = '',
 }: {
   r: DiagnoseResponse;
   loading: boolean;
   onNav: (href: string) => void;
   onRetry: () => void;
+  /** 예시 여러 개를 한 HTML에 둘 때 id가 겹치지 않게 (예: ex-hanbitcoffee-) */
+  idPrefix?: string;
 }) {
   const p = r.pattern;
   const c = r.catInfo;
@@ -137,8 +237,8 @@ export function ResultView({
       )}
 
       {/* ① 겹침 */}
-      <section className="block" aria-labelledby="b1">
-        <h2 className="block-title" id="b1">
+      <section className="block" aria-labelledby={`${idPrefix}b1`}>
+        <h2 className="block-title" id={`${idPrefix}b1`}>
           <span className="num">{blockKicker[1]}</span> {T.BLOCK1}
         </h2>
         {!r.api.ok ? (
@@ -161,30 +261,17 @@ export function ResultView({
                 ))}
               </ul>
             )}
-            {r.sound.length > 0 && (
-              <div className="sound">
-                <h3 className="sound-title">소리만 비슷한 이름</h3>
-                <ul className="sound-list">
-                  {r.sound.map((s) => (
-                    <li key={s.slug}>
-                      <span className="sound-name">{s.name}</span>
-                      <a className="out-link" href={s.entityUrl} target="_blank" rel="noopener noreferrer">
-                        GenRank 브랜드 페이지 →
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </>
         )}
+        <MapBlock map={r.external.map} q={r.q} />
       </section>
 
       {/* ② 닮음 */}
-      <section className="block" aria-labelledby="b2">
-        <h2 className="block-title" id="b2">
+      <section className="block" aria-labelledby={`${idPrefix}b2`}>
+        <h2 className="block-title" id={`${idPrefix}b2`}>
           <span className="num">{blockKicker[2]}</span> {T.BLOCK2}
         </h2>
+        <h3 className="sub-h">{T.SIM_SNAPSHOT_H}</h3>
         {r.similar.length === 0 ? (
           <p className="state">{T.SIM_EMPTY}</p>
         ) : (
@@ -195,11 +282,42 @@ export function ResultView({
           </ol>
         )}
         <p className="block-note">{T.SIM_NOTE}</p>
+
+        <h3 className="sub-h sub-h-2">{T.SIM_API_H}</h3>
+        {!r.api.ok ? (
+          <p className="state state-sm">{T.SIM_API_OFF}</p>
+        ) : r.apiSimilar.length === 0 ? (
+          <p className="state state-sm">{T.SIM_API_EMPTY}</p>
+        ) : (
+          <ul className="api-sim-list">
+            {r.apiSimilar.map((s) => (
+              <li key={`${s.slug}-${s.kind}`} className="api-sim">
+                <span className={`api-kind is-${s.kind}`}>{apiSimilarKind(s.kind)}</span>
+                <span className="api-name">{s.name}</span>
+                <span className="api-score">{Math.round(s.score * 100)}%</span>
+                <span className="api-meta">
+                  {s.categories.length ? s.categories.slice(0, 2).map((x) => x.name_ko).join(' · ') : s.type ?? ''}
+                </span>
+                <span className="api-links">
+                  <a className="out-link" href={s.entityUrl} target="_blank" rel="noopener noreferrer">
+                    GenRank 브랜드 페이지 →
+                  </a>
+                  {s.brandPath && (
+                    <a className="out-link" href={s.brandPath} onClick={(e) => onNavClick(e, s.brandPath!, onNav)}>
+                      이름 페이지 →
+                    </a>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="block-note">{T.SIM_API_NOTE}</p>
       </section>
 
       {/* ③ 패턴 */}
-      <section className="block" aria-labelledby="b3">
-        <h2 className="block-title" id="b3">
+      <section className="block" aria-labelledby={`${idPrefix}b3`}>
+        <h2 className="block-title" id={`${idPrefix}b3`}>
           <span className="num">{blockKicker[3]}</span> {T.BLOCK3}
         </h2>
         <dl className="pattern-list">
@@ -227,7 +345,13 @@ export function ResultView({
             <dt>내 이름</dt>
             <dd>{myTraits(p.my)}</dd>
           </div>
+          <div className="pat-row">
+            <dt>실시간 검색</dt>
+            <dd>{apiPatternSentence(r.apiPattern, p.len, r.api.ok)}</dd>
+          </div>
         </dl>
+
+        <WikiBlock wiki={r.external.wiki} q={r.q} />
 
         {c && (
           <div className="cat-box">
@@ -271,8 +395,8 @@ export function ResultView({
       </section>
 
       {/* ④ 다음 행동 */}
-      <section className="block" aria-labelledby="b4">
-        <h2 className="block-title" id="b4">
+      <section className="block" aria-labelledby={`${idPrefix}b4`}>
+        <h2 className="block-title" id={`${idPrefix}b4`}>
           <span className="num">{blockKicker[4]}</span> {T.BLOCK4}
         </h2>
         {r.suggestions.length === 0 ? (
