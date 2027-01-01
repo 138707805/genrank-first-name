@@ -1,13 +1,13 @@
-# 예약 갱신 Worker. GENRANK_API_KEY 는 여기에 넣지 말고 시크릿으로 등록하세요:
+# 스냅샷 갱신 Worker. GENRANK_API_KEY 는 여기에 넣지 말고 시크릿으로 등록하세요:
 #   npx wrangler secret put GENRANK_API_KEY --config worker/week-sync/wrangler.toml
 name = "genrank-week-sync"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
+# cron trigger 는 넣지 않습니다. Workers Free 는 계정 전체에 5개까지라 등록되지 않습니다.
+# 대신 GitHub Actions(.github/workflows/weekly-snapshot.yml)가 매주 일요일 00:05 KST 에 POST /run 을 부릅니다.
+# scheduled 핸들러는 남겨 두었으니, 자리가 나면 triggers 에 crons = ["5 15 * * 6"] 만 더하면 됩니다.
+
 [[kv_namespaces]]
 binding = "GENRANK_KV"
 id = "e0479938918845ed95d634d78f54d3ea"
-
-# 매주 일요일 00:05 KST
-[triggers]
-crons = ["5 15 * * 6"]
