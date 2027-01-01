@@ -2180,3 +2180,119 @@ a.leader-name:hover {
     line-height: 1.7;
   }
 }
+
+/* ───────── v3 첫 화면: 저장함 바로 가기 · 실제 화면 ───────── */
+.hub-jump {
+  margin: 6px 0 0;
+}
+
+.hub-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration-color: var(--accent);
+  word-break: keep-all;
+}
+
+a.hub-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+
+.shots {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.shot {
+  flex: 0 0 84%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.shot.is-mobile {
+  flex-basis: 224px;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.shot figcaption {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.shot figcaption strong {
+  display: block;
+  color: var(--ink);
+}
+
+/* 휴대전화: 12px 아래 글자를 키우고, 누르는 곳은 44px */
+@media (max-width: 520px) {
+  .home-sec {
+    margin-top: 32px;
+    padding-top: 18px;
+  }
+
+  .hub-jump a,
+  .hub-btn {
+    min-height: 44px;
+  }
+
+  .insight-title,
+  .hub-h {
+    font-size: 17px;
+  }
+
+  .insight-body,
+  .hub-body,
+  .hub-empty {
+    font-size: 14px;
+  }
+
+  .insight-eyebrow,
+  .insight-unit,
+  .insight-links .out-link,
+  .insight-src,
+  .hub-tag,
+  .hub-sub,
+  .hub-done,
+  .saved-meta,
+  .saved-del,
+  .cmp-table tbody th {
+    font-size: 12.5px;
+  }
+
+  .insight-src {
+    word-break: keep-all;
+  }
+
+  .hub-tag strong {
+    white-space: nowrap;
+  }
+
+  .cmp-table {
+    font-size: 13px;
+  }
+
+  /* 업종 이름을 아랫줄로 내려 A·B 두 칸 폭을 고르게 한다 */
+  .cmp-table thead small {
+    display: block;
+  }
+}

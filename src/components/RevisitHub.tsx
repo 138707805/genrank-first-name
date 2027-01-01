@@ -12,6 +12,7 @@ import {
   weekDayLabel,
   type SavedCandidate,
 } from '../lib/hub';
+import { HubShots } from './Screens';
 
 // 예시 진단 결과 두 개를 저장 후보와 같은 모양으로 요약 — 정적 HTML의 '예시 비교'에 쓴다
 const DEMO_PAIR: [SavedCandidate, SavedCandidate] = [
@@ -167,15 +168,26 @@ function HubBody({
             그날 저장한 후보를 다시 진단하도록 캘린더 알림(.ics)을 받아 두세요. 파일은 이 브라우저에서 만들어지고 서버로 아무것도 보내지 않습니다.
           </p>
           <p className="hub-actions">
-            <button type="button" className="hub-btn" onClick={onIcs}>
-              캘린더 알림 .ics 받기
-            </button>
+            {interactive ? (
+              <button type="button" className="hub-btn" onClick={onIcs}>
+                캘린더 알림 .ics 받기
+              </button>
+            ) : (
+              <a className="hub-btn" href={`/ics/${ICS_FILENAME(weekStart)}`} download={ICS_FILENAME(weekStart)}>
+                캘린더 알림 .ics 받기 — 예시 파일 내려받기
+              </a>
+            )}
             {icsMsg && (
               <span className="hub-done" role="status">
                 {icsMsg}
               </span>
             )}
           </p>
+          {!interactive && (
+            <p className="hub-sub">
+              이 링크는 미리 만들어 둔 예시 일정입니다. 저장한 후보를 담은 파일은 자바스크립트가 켜지면 같은 자리 단추로 받습니다.
+            </p>
+          )}
           <p className="hub-sub">
             또는 즐겨찾기에 진단 주소를 저장하세요 —{' '}
             <a href={candidateHref(EXAMPLES[0].q, EXAMPLES[0].cat)}>
@@ -184,6 +196,7 @@ function HubBody({
           </p>
         </article>
       </div>
+      {!interactive && <HubShots />}
     </section>
   );
 }

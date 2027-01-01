@@ -1,10 +1,11 @@
 // 빌드 뒤 정적 HTML 만들기: dist/index.html(홈, 템플릿에 채움) · dist/stats.html · dist/c/{key}.html (635) ·
-// dist/b/{slug}.html (547) · dist/404.html · dist/sitemap.xml.
+// dist/b/{slug}.html (547) · dist/404.html · dist/sitemap.xml · dist/screenshots/*.png · dist/ics/genrank-weekly-*.ics.
 // Cloudflare Pages는 /c/{key} 요청에 같은 이름의 .html을 리디렉션 없이 돌려준다.
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BRANDS, SNAPSHOT, localBrandPath, localCategoryPath } from '../src/lib/catalog';
+import { BRANDS, SITE, SNAPSHOT, localBrandPath, localCategoryPath } from '../src/lib/catalog';
 import { T } from '../src/lib/copy';
+import { ICS_FILENAME, buildWeeklyIcs } from '../src/lib/hub';
 import {
   brandPage,
   categoryPage,
@@ -32,6 +33,12 @@ const home = template
   .replace(HEAD, () => `<!-- seo:head -->\n    ${head}\n    <!-- /seo:head -->`)
   .replace(BODY, () => `<!-- seo:body -->${homeBody()}<!-- /seo:body -->`);
 writeFileSync(join(DIST, 'index.html'), home);
+
+// 홈 정적 HTML이 가리키는 파일: 실제 화면 PNG와 저장 후보 없는 예시 .ics
+cpSync(join('docs', 'screenshots'), join(DIST, 'screenshots'), { recursive: true });
+const weekStart = SNAPSHOT.meta.week_start;
+mkdirSync(join(DIST, 'ics'), { recursive: true });
+writeFileSync(join(DIST, 'ics', ICS_FILENAME(weekStart)), buildWeeklyIcs({ weekStart, candidates: [], site: SITE }));
 
 const stats = statsPage();
 writeFileSync(join(DIST, 'stats.html'), staticDoc(stats));

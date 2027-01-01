@@ -1,6 +1,14 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { RevisitHubInteractive } from '../components/RevisitHub';
+import { SITE, SNAPSHOT } from '../lib/catalog';
 import { EXAMPLES, EXAMPLES_META } from '../lib/example';
 import { diagnose, withMeta } from '../lib/diagnose';
+import { ICS_FILENAME, buildWeeklyIcs } from '../lib/hub';
 import { INSIGHTS } from '../lib/insights';
 import { homeBody, statsPage } from '../lib/seo';
 
@@ -121,5 +129,75 @@ describe('재방문 도구 안내가 첫 HTML에 있다', () => {
     expect(HOME).toContain('출처: GenRank.com');
     expect(statsPage().body).toContain('출처: GenRank.com');
     expect(HOME).not.toContain('noindex');
+  });
+});
+
+describe('v3 — 실제 화면 미리보기와 저장함·비교표·.ics 링크가 첫 HTML에 있다', () => {
+  const ROOT = join(__dirname, '..', '..');
+  const ICS = 'genrank-weekly-2027-01-03.ics';
+  const attr = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
+  const imgs = HOME.match(/<img [^>]*>/g) ?? [];
+
+  it('화면 사진은 모두 /screenshots/ 이고, width·height 가 docs/screenshots/ 원본 픽셀과 같다', () => {
+    expect(new Set(imgs.map((t) => attr(t, 'src')))).toEqual(
+      new Set(
+        ['mobile-390-home', 'mobile-390-result', 'mobile-390-hub', 'desktop-1280-home', 'desktop-1280-example', 'desktop-1280-hub'].map(
+          (k) => `/screenshots/${k}.png`,
+        ),
+      ),
+    );
+    for (const tag of imgs) {
+      const src = attr(tag, 'src')!;
+      const png = readFileSync(join(ROOT, 'docs', src));
+      const size = [png.readUInt32BE(16), png.readUInt32BE(20)]; // IHDR 너비·높이
+      expect([Number(attr(tag, 'width')), Number(attr(tag, 'height'))]).toEqual(size);
+      expect(size).toEqual(src.includes('mobile') ? [390 * 2, 844 * 2] : [1280, 720]);
+      expect(attr(tag, 'alt')).toMatch(/[가-힣]/);
+    }
+    expect(HOME).toContain('390×844 휴대전화 실제 화면');
+    expect(HOME).toContain('1280×720 데스크톱 실제 화면');
+  });
+
+  it("'실제 화면'의 첫 장만 바로 받고 나머지는 loading=lazy · decoding=async", () => {
+    const eager = imgs.filter((t) => attr(t, 'loading') !== 'lazy' || attr(t, 'decoding') !== 'async');
+    expect(eager.map((t) => attr(t, 'src'))).toEqual(['/screenshots/mobile-390-home.png']);
+  });
+
+  it('첫 화면 위쪽(입력칸 앞)에 #hub 로 가는 링크가 있다', () => {
+    expect(HOME).toContain('<a href="#hub">후보 저장함 · 비교표 · 주간 점검 .ics 알림');
+    expect(HOME.indexOf('href="#hub"')).toBeLessThan(HOME.indexOf('id="q"'));
+    expect(HOME).toContain('id="hub"');
+  });
+
+  it('정적 HTML의 .ics 는 진짜 내려받기 링크, 대화형은 기존 단추 그대로', () => {
+    expect(ICS_FILENAME(SNAPSHOT.meta.week_start)).toBe(ICS);
+    expect(HOME).toMatch(new RegExp(`<a class="hub-btn" href="/ics/${ICS}" download="${ICS}">캘린더 알림 \\.ics 받기`));
+    const live = renderToStaticMarkup(
+      createElement(RevisitHubInteractive, { saved: [], onRemove: () => {}, weekStart: SNAPSHOT.meta.week_start, site: SITE }),
+    );
+    expect(live).toContain('<button type="button" class="hub-btn">캘린더 알림 .ics 받기</button>');
+    expect(live).not.toContain('/ics/');
+  });
+
+  it('prerender.ts 가 dist/ics/ 와 dist/screenshots/ 에 파일을 실제로 쓴다', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'grfn-'));
+    const cwd = process.cwd();
+    try {
+      mkdirSync(join(tmp, 'dist'));
+      cpSync(join(ROOT, 'index.html'), join(tmp, 'dist', 'index.html'));
+      cpSync(join(ROOT, 'docs', 'screenshots'), join(tmp, 'docs', 'screenshots'), { recursive: true });
+      process.chdir(tmp); // prerender.ts 는 작업 폴더의 dist/ 에 쓴다
+      await import('../../scripts/prerender');
+      const ics = readFileSync(join(tmp, 'dist', 'ics', ICS), 'utf8');
+      const noStamp = (s: string) => s.replace(/DTSTAMP:.*/, '');
+      expect(ics).toContain('BEGIN:VCALENDAR');
+      expect(noStamp(ics)).toBe(noStamp(buildWeeklyIcs({ weekStart: SNAPSHOT.meta.week_start, candidates: [], site: SITE })));
+      const html = readFileSync(join(tmp, 'dist', 'index.html'), 'utf8');
+      expect(html).toContain(`href="/ics/${ICS}"`);
+      for (const tag of imgs) expect(existsSync(join(tmp, 'dist', attr(tag, 'src')!))).toBe(true);
+    } finally {
+      process.chdir(cwd);
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

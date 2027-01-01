@@ -4,21 +4,51 @@
 
 가게 이름을 짓기 전날 밤, 간판·명함을 발주하기 전 3분 동안 예비 창업자가 자기 이름을 **GenRank.com이 1위라고 부른 635개 업종 이름**과 견줘 보는 도구입니다.
 
-- 라이브: <https://genrank-first-name.pages.dev>
+라이브: <https://genrank-first-name.pages.dev>
+
+## 실제 화면
+
+**휴대전화 390×844**
+
+| 첫 화면 | 진단 결과 | 저장함 · 비교표 · .ics 알림 | 예시 결과 탭 |
+|---|---|---|---|
+| ![첫 화면 — 휴대전화 390×844](docs/screenshots/mobile-390-home.png) | ![진단 결과 — 휴대전화 390×844](docs/screenshots/mobile-390-result.png) | ![저장함·비교표·알림 — 휴대전화 390×844](docs/screenshots/mobile-390-hub.png) | ![예시 결과 탭 — 휴대전화 390×844](docs/screenshots/mobile-390-example.png) |
+
+**데스크톱 1280×720**
+
+| 첫 화면 · 저장함과 비교표 | 진단 결과 · 예시 결과 탭 |
+|---|---|
+| ![첫 화면 — 데스크톱 1280×720](docs/screenshots/desktop-1280-home.png) | ![진단 결과 — 데스크톱 1280×720](docs/screenshots/desktop-1280-result.png) |
+| ![저장함·비교표·알림 — 데스크톱 1280×720](docs/screenshots/desktop-1280-hub.png) | ![예시 결과 탭 — 데스크톱 1280×720](docs/screenshots/desktop-1280-example.png) |
+
+2027-01-01에 v3.0.0 빌드본에서 찍었습니다. 진단 결과 두 장만 2026-12-31 실시간 진단 화면입니다(데스크톱은 1280×800 원본의 위쪽 720px). 전체 페이지(데스크톱): [desktop-1280-home-full.png](docs/screenshots/desktop-1280-home-full.png)
+
+## 빠른 시작 — 실행·빌드·시험·환경변수·배포
+
+요구사항: Node 22 · npm · Python 3(Pillow: og:image PNG)
+
+```bash
+npm install
+npm run dev            # Vite 개발 서버 — 화면만(/api/diagnose는 아래 wrangler 또는 배포본)
+npm test               # vitest 단위 시험 84개 전부(오프라인)
+npm run build          # tsc --noEmit → vite build → 정적 페이지·sitemap·홈 정적 HTML → og:image PNG
+npx wrangler pages dev dist --ip 127.0.0.1 --binding GENRANK_API_KEY=<발급 키>   # 로컬에서 Pages Function /api/diagnose까지
+npx wrangler pages deploy dist --project-name genrank-first-name --branch main   # Cloudflare Pages 배포
+```
+
+| 환경변수 | 어디에 두나 | 누가 읽나 |
+|---|---|---|
+| `GENRANK_API_KEY` (이것 하나뿐) | Cloudflare Pages 프로젝트 시크릿(Production · Preview) | 서버 함수 `functions/api/diagnose.ts`만 |
+| 같은 이름, 스냅샷 갱신 때만 | 로컬 환경변수 — `GENRANK_API_KEY=... npm run snapshot` | `scripts/refresh-snapshot.mjs` |
+
+- 키는 브라우저 번들·저장소 파일·화면에 두지 않고, `PUBLIC_` 접두 변수도 없습니다. 시험과 빌드에는 키가 필요 없습니다.
+- `npm run build`의 마지막 단계(`scripts/make-og.py`)는 `/usr/share/fonts/pickle-hwp/`의 `NotoSerifCJKkr-Regular.ttf` · `NotoSansCJKkr-Regular.ttf`를 읽습니다. 글꼴이 없으면 이 단계에서 오류로 멈추고, 그 앞 단계의 정적 HTML·sitemap은 `dist/`에 남습니다.
+
+## 링크와 출처
+
 - 이름 지도(통계): <https://genrank-first-name.pages.dev/stats>
 - 측정 주 2026-12-27(일) 시작 · 한국어판 · GenRank.com API v2 · 방법론 7.3
 - **출처: GenRank.com** · 지도 데이터 © OpenStreetMap contributors (ODbL 1.0) · 낱말 뜻 한국어 위키백과 (CC BY-SA 4.0)
-
-## 스크린샷 (실제 화면, 2026-12-31)
-
-| 데스크톱 1280×800 | 휴대전화 390×844 |
-|---|---|
-| ![첫 화면 — 데스크톱](docs/screenshots/desktop-1280-home.png) | ![첫 화면 — 모바일](docs/screenshots/mobile-390-home.png) |
-| ![진단 결과 — 데스크톱](docs/screenshots/desktop-1280-result.png) | ![진단 결과 — 모바일](docs/screenshots/mobile-390-result.png) |
-| ![저장함·비교·알림 — 데스크톱](docs/screenshots/desktop-1280-hub.png) | ![저장함·비교·알림 — 모바일](docs/screenshots/mobile-390-hub.png) |
-| ![예시 결과 탭 — 데스크톱](docs/screenshots/desktop-1280-example.png) | ![예시 결과 탭 — 모바일](docs/screenshots/mobile-390-example.png) |
-
-전체 페이지(데스크톱): [docs/screenshots/desktop-1280-home-full.png](docs/screenshots/desktop-1280-home-full.png)
 
 ## 첫 화면에 무엇이 있나 (자바스크립트 전 정적 HTML에도 그대로)
 
@@ -33,7 +63,9 @@
 4. **다시 올 이유** —
    - **후보 저장함**: 진단 결과의 [☆ 이 후보 저장] → `localStorage`에 최대 8개(로그인 0 · 서버 저장 0)
    - **후보 A vs B 나란히 비교**: 저장한 두 후보의 ①~④를 한 표에서 견줌 (저장 전에는 예시 `한빛커피` vs `숨고`)
-   - **다음 주 GenRank 측정 알림**: 측정 주는 일요일 00:00 KST 시작 → 다음 측정 주 `2027-01-03(일)` 09:00 KST 일정을 담은 `.ics` 파일 1클릭 내려받기 + 진단 주소(`/?q=한빛커피&cat=places-cafes`)를 즐겨찾기용으로 안내
+   - **다음 주 GenRank 측정 알림**: 측정 주는 일요일 00:00 KST 시작 → 다음 측정 주 `2027-01-03(일)` 09:00 KST 일정을 담은 `.ics` 파일 1클릭 내려받기 + 진단 주소(`/?q=한빛커피&cat=places-cafes`)를 즐겨찾기용으로 안내. 정적 HTML에서는 빌드 때 만든 예시 파일 `/ics/genrank-weekly-2027-01-03.ics`로 가는 내려받기 링크이고, 자바스크립트가 오면 저장한 후보를 담아 브라우저에서 만드는 단추로 바뀝니다.
+   - 첫 화면 위쪽 링크 **후보 저장함 · 비교표 · 주간 점검 .ics 알림**이 이 자리(`#hub`)로 바로 갑니다.
+5. **실제 화면** — 휴대전화 390×844 3장과 데스크톱 1280×720 3장. 빌드 때 `docs/screenshots/`를 `dist/screenshots/`로 복사해 같은 출처에서 보여 줍니다.
 
 ## 무엇을 보여 주나
 
@@ -74,7 +106,7 @@
 - **GenRank 호출은 진단 1회당 1회**(`/entities/search`)입니다. 업종 찾기·글자 닮음·패턴·통계는 빌드 때 만든 스냅샷 로컬 계산이라 API 0회이고, 같은 응답을 의미·소리 유사와 실시간 검색 길이에도 씁니다. IP당 분 30회 제한을 우리 쪽에서 먼저 걸고(GenRank 한도와 같음), 429를 만나면 `Retry-After`만큼(최대 6초) 기다려 1회만 다시 부르고, 그래도 안 되면 스냅샷만으로 결과를 보여 주며 화면에 알립니다.
 - **모든 데이터 옆에 측정 주와 출처를 적습니다.** 화면 끝에 `출처: GenRank.com`, 지도에는 `© OpenStreetMap contributors (ODbL 1.0)`, 위키백과에는 `CC BY-SA 4.0`, 페이지마다 `측정 주 2026-12-27(일) 시작 · 한국어판 · 방법론 7.3`.
 - 이 결과는 이름 **표기**를 견줘 본 것이며 상표 등록·권리 침해를 판단하지 않습니다. 지도 결과는 OpenStreetMap 기여자가 등록한 곳만 담습니다.
-- 저장함·비교·캘린더 알림은 브라우저 안에서만 돕니다(`localStorage` + Blob `.ics`). 계정·로그인·쿠키·광고·제휴 0, 개인정보를 받지 않습니다.
+- 저장함·비교·캘린더 알림은 브라우저 안에서만 돕니다(`localStorage` + Blob `.ics`). 정적 HTML의 예시 `.ics`만 빌드 때 만든 파일입니다. 계정·로그인·쿠키·광고·제휴 0, 개인정보를 받지 않습니다.
 
 ## 쓴 GenRank.com API 경로
 
@@ -99,24 +131,18 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 
 ## 실행 방법
 
-Node 22 · npm · Python 3(Pillow: og:image PNG 만들기) 필요.
+명령어와 환경변수는 맨 위 [빠른 시작](#빠른-시작--실행빌드시험환경변수배포)에 있습니다. 여기에는 덧붙일 것만 적습니다.
 
-```bash
-npm install
-npm test                 # 단위 시험 79개 (오프라인 · 외부 데이터는 캐시 없이 mock)
-npm run build            # tsc → vite build → 정적 1,183쪽 + sitemap + 홈 정적 HTML → og:image 1,184장
-npx wrangler pages dev dist --ip 127.0.0.1 --binding GENRANK_API_KEY=grk_…   # 로컬에서 Pages Function까지
-```
-
-- `npm run dev`(Vite)는 화면만 띄웁니다. `/api/diagnose`는 `wrangler pages dev`나 배포본에서 동작합니다.
+- `npm run build`가 만드는 것: 정적 1,183쪽 + sitemap + 홈 정적 HTML + `dist/screenshots/` + `dist/ics/` → og:image 1,184장.
+- `npm test`는 외부 데이터를 캐시 없이 mock으로 돌립니다.
 - 스냅샷만 다시 만들 때(API 호출 0): `node scripts/refresh-snapshot.mjs --from data/categories-ko.json --week 2026-12-27 --methodology 7.3`
 
 ## 배포 (Cloudflare Pages)
 
+배포 명령과 시크릿 이름은 맨 위 [빠른 시작](#빠른-시작--실행빌드시험환경변수배포)에 있습니다.
+
 1. 프로젝트 `genrank-first-name` (Production branch `main`), 빌드 `npm run build`, 출력 `dist`.
-2. Secret `GENRANK_API_KEY` = GenRank.com API 키. 소스·저장소·화면에 키를 두지 않습니다.
-3. `npx wrangler pages deploy dist --project-name genrank-first-name --branch main`
-4. `functions/api/diagnose.ts`가 `/api/diagnose` 로 자동 배포됩니다(GET·POST).
+2. `functions/api/diagnose.ts`가 `/api/diagnose` 로 자동 배포됩니다(GET·POST).
 
 ## 파일 구조
 
@@ -124,11 +150,11 @@ npx wrangler pages dev dist --ip 127.0.0.1 --binding GENRANK_API_KEY=grk_…   #
 index.html                 Vite 템플릿 (seo:head / seo:body 자리표시자)
 functions/api/diagnose.ts   Cloudflare Pages Function → /api/diagnose (GET·POST)
 data/                      categories-ko.json(스냅샷 원본) · examples-raw-2026-12-31.json(예시 원문)
-docs/screenshots/          실측 스크린샷 (데스크톱 1280×800 · 휴대전화 390×844)
+docs/screenshots/          실측 스크린샷 (휴대전화 390×844 · 데스크톱 1280×720)
 src/
   App.tsx                   첫 화면: 입력 1개 + 업종 고르기 + 결과 4블록 + 저장 막대 (?q=&cat= 공유·뒤로가기)
   components/               HomeStatic(정적 첫 화면) · ExamplePanel(예시 3탭+한 줄 요약) · Insights(의외의 발견 3)
-                            RevisitHub(저장함·비교·.ics) · ResultView · CategoryPicker · HomeMap · Chrome
+                            RevisitHub(저장함·비교·.ics) · Screens(실제 화면) · ResultView · CategoryPicker · HomeMap · Chrome
   lib/name.ts               normalize · base · jamo · lev · sim · features
   lib/catalog.ts            스냅샷 로드 · 이름 통계 · 색인 (API 0회)
   lib/diagnose.ts           4블록 규칙 + 다음 행동(R1~R4) + 실시간 검색(apiSimilar·apiPattern)
@@ -143,9 +169,9 @@ src/
   index.css                 손 CSS (종이 #F6F2EA · 먹 #1B1B18 · 인주 #C2412B)
 scripts/
   refresh-snapshot.mjs      주간 스냅샷 갱신
-  prerender.ts              빌드 뒤 정적 페이지 1,183쪽 + sitemap
+  prerender.ts              빌드 뒤 정적 페이지 1,183쪽 + sitemap + screenshots/ + ics/
   make-og.py                og:image PNG 1,184장 (Pillow)
-src/test/                   name · diagnose · handle · external · hub · home · quality (79개)
+src/test/                   name · diagnose · handle · external · hub · home · quality (84개)
 ```
 
 ## 출처와 라이선스

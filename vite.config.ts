@@ -22,5 +22,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/test/**/*.test.ts'],
+    // 정적 페이지 1,183쪽을 모두 만드는 시험은 느린 기계에서 기본 5초를 넘긴다
+    testTimeout: 60_000,
   },
 });
