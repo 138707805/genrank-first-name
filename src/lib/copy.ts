@@ -1,8 +1,18 @@
 // 화면 문구 — 숫자와 사실만 쓴다. 심사 페이지가 '빈말'로 꼽은 표현과 AI 상투어는 쓰지 않는다
 // (src/test/quality.test.ts 가 금지 목록으로 검사한다).
-import { N, STATS, WEEK_LABEL, METHODOLOGY, type Stats } from './catalog';
-import type { ApiPattern, DiagnoseResult, OverlapItem, SimilarItem } from './diagnose';
+import { N, STATS, METHODOLOGY, WEEK_START, weekLabel, type Stats } from './catalog';
+import type { ApiPattern, DiagnoseResponse, DiagnoseResult, OverlapItem, SimilarItem } from './diagnose';
+import { nextWeekStart } from './hub';
 import { features } from './name';
+
+/** 결과를 받으면 그 결과의 측정 주로 다시 만든다 — 서버 스냅샷이 빌드 때보다 새로울 수 있다 */
+export const measureLine = (week: string, methodology: string): string =>
+  `측정 주 ${weekLabel(week)} 시작 · 한국어판 · 방법론 ${methodology}`;
+export const footerMeta = (week: string, methodology: string): string =>
+  `GenRank.com API v2 · 측정 주 ${weekLabel(week)} 시작 · 방법론 ${methodology}`;
+
+const syncLine = (week: string, cache: string, nextLabel: string): string =>
+  `측정 주 ${week} 자동 동기화 · 검색 응답 캐시: ${cache} · 다음 자동 갱신 예정일 ${nextLabel}`;
 
 export const T = {
   BRAND: '1위의 이름',
@@ -17,9 +27,11 @@ export const T = {
   CAT_PLACEHOLDER: '업종을 고르면 그 업종 1~3위와 견줍니다',
   CAT_ALL: '전체 업종 (선택 안 함)',
   SUBMIT: '진단하기',
-  MEASURE_LINE: `측정 주 ${WEEK_LABEL} 시작 · 한국어판 · 방법론 ${METHODOLOGY}`,
+  MEASURE_LINE: measureLine(WEEK_START, METHODOLOGY),
+  SYNC_LINE: syncLine(WEEK_START, '신규/재사용', weekLabel(nextWeekStart(WEEK_START))),
+  SYNC_HOW: '6시간마다 /runs 확인 · 매주 일 00:05 KST 자동 갱신 · 실패 시 이전 주 유지',
   FOOTER_SOURCE: '출처: GenRank.com',
-  FOOTER_META: `GenRank.com API v2 · 측정 주 ${WEEK_LABEL} 시작 · 방법론 ${METHODOLOGY}`,
+  FOOTER_META: footerMeta(WEEK_START, METHODOLOGY),
   DISCLAIMER: '이 결과는 이름 표기를 견줘 본 것이며 상표 등록·권리 침해를 판단하지 않습니다.',
   RANK_NOTE:
     'GenRank.com이 AI 서비스 6곳의 답변에 나온 브랜드를 세어 만든 주간 순위입니다. 품질이나 판매 순위가 아닙니다.',
@@ -101,8 +113,8 @@ export function splitShared(raw: string, shared: string): { before: string; hit:
   return null;
 }
 
-export function lenSentence(p: DiagnoseResult['pattern']): string {
-  const head = `${p.len}글자 — 1위 이름 ${N}개 중 ${p.lenCount}개(${p.lenPct.toFixed(1)}%)`;
+export function lenSentence(p: DiagnoseResult['pattern'], total: number = N): string {
+  const head = `${p.len}글자 — 1위 이름 ${total}개 중 ${p.lenCount}개(${p.lenPct.toFixed(1)}%)`;
   if (p.lenIsMode) return `${head}로, 가장 많은 구간입니다.`;
   return `${head}입니다. 가장 많은 구간은 ${p.modeLen}글자(${p.modeCount}개, ${p.modePct.toFixed(1)}%)입니다.`;
 }
@@ -194,6 +206,13 @@ export function apiPatternSentence(ap: ApiPattern | null, len: number, apiOk: bo
   if (!apiOk) return 'GenRank 실시간 검색을 부르지 못해 스냅샷 635개 통계만 보여 줍니다.';
   if (!ap) return 'GenRank 실시간 검색이 돌려준 이름이 없어 스냅샷 635개 1위 이름 통계만 보여 줍니다.';
   return `GenRank 실시간 검색(/entities/search)이 돌려준 이름 ${ap.returned}개의 평균 길이는 ${ap.avgLen}글자이고, 내 이름과 같은 ${len}글자는 ${ap.sameLen}개(${ap.sameLenPct.toFixed(1)}%)입니다.`;
+}
+
+/** 진단 결과 아래 한 줄 — 어느 측정 주로 계산했고 검색 응답을 새로 불렀는가. 정적 예시에는 없다 */
+export function resultSyncLine(r: DiagnoseResponse): string | null {
+  if (!r.sync || !r.cache) return null;
+  const cache = { hit: '재사용', miss: '신규', bypass: '건너뜀' }[r.cache.status];
+  return syncLine(r.weekStart, cache, r.sync.nextAutoRefreshLabel);
 }
 
 export const SITE_META_LINE = T.MEASURE_LINE;

@@ -1,7 +1,7 @@
 {
   "name": "genrank-first-name",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "license": "MIT",
   "type": "module",
   "description": "1위의 이름 — AI가 1위라고 부른 635개 업종 이름과 내 가게 이름을 견줘 보는 도구 · GenRank.com API v2 · OpenStreetMap · 한국어 위키백과",

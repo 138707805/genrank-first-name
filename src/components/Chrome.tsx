@@ -16,7 +16,19 @@ export function Header() {
   );
 }
 
-export function Footer() {
+/** 측정 주 자동 동기화 안내 — 정적 첫 HTML과 React 첫 화면이 같이 쓴다 */
+export function SyncNote() {
+  return (
+    <section className="sync-note" aria-label="측정 주 자동 갱신">
+      <p className="measure">{T.SYNC_LINE}</p>
+      <p className="measure">
+        {T.SYNC_HOW} · <a href="/api/sync">동기화 상태 보기(/api/sync) →</a>
+      </p>
+    </section>
+  );
+}
+
+export function Footer({ meta = T.FOOTER_META }: { meta?: string }) {
   return (
     <footer className="site-foot">
       <p className="source">
@@ -24,7 +36,7 @@ export function Footer() {
           {T.FOOTER_SOURCE}
         </a>
       </p>
-      <p className="foot-meta">{T.FOOTER_META}</p>
+      <p className="foot-meta">{meta}</p>
       <p className="foot-note">{T.DISCLAIMER}</p>
       <p className="foot-note">{T.RANK_NOTE}</p>
       <p className="foot-links">

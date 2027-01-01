@@ -1,0 +1,37 @@
+name: Weekly snapshot
+
+on:
+  schedule:
+    - cron: '5 15 * * 6' # 매주 일요일 00:05 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: 스냅샷 갱신 (/runs · /categories)
+        run: npm run snapshot
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      # 아래 둘 중 하나라도 실패하면 커밋하지 않아 이전 주 스냅샷이 남는다
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: 바뀌었으면 커밋
+        run: |
+          git add data/categories-ko.json src/data/snapshot.json
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없습니다"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "주간 스냅샷 자동 갱신"
+          git push

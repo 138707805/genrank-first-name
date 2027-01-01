@@ -349,6 +349,11 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+.sync-note {
+  margin-top: 26px;
+  word-break: keep-all;
+}
+
 /* ───────── 결과 ───────── */
 
 .banner {

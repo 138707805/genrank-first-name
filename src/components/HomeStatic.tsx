@@ -1,6 +1,6 @@
 import { SNAPSHOT } from '../lib/catalog';
 import { T } from '../lib/copy';
-import { Footer, Header } from './Chrome';
+import { Footer, Header, SyncNote } from './Chrome';
 import { ExamplePanelStatic, ExampleTeaser } from './ExamplePanel';
 import { HomeMap } from './HomeMap';
 import { InsightStrip } from './Insights';
@@ -55,6 +55,7 @@ export function HomeStatic() {
         <RevisitHubStatic weekStart={SNAPSHOT.meta.week_start} />
         <ScreensSection />
         <HomeMap />
+        <SyncNote />
       </main>
       <Footer />
     </div>
