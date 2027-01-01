@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handleDiagnose, resetRateLimit, RATE_LIMIT } from '../lib/handle';
+import { resetWeekCache } from '../lib/week-sync';
 
 // 단위 시험은 외부 공개 데이터(OpenStreetMap·위키백과)를 실제로 부르지 않는다 (external: false)
 const handle = (request: Request, env: { GENRANK_API_KEY?: string }, deps: Parameters<typeof handleDiagnose>[2] = {}) =>
@@ -17,7 +18,13 @@ function req(q: string, cat?: string, ip = '1.1.1.1'): Request {
 const jsonRes = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
-beforeEach(() => resetRateLimit());
+beforeEach(() => {
+  resetRateLimit();
+  resetWeekCache();
+});
+
+/** 측정 주 확인(/runs)은 빼고 이름 검색만 센다 */
+const isSearch = (input: Parameters<typeof fetch>[0]) => String(input).includes('/entities/search');
 
 describe('GET /api/diagnose', () => {
   it('GenRank 검색 1회 — URL·헤더(키는 서버에서만)·언어·limit 확인', async () => {
@@ -67,7 +74,8 @@ describe('GET /api/diagnose', () => {
   it('429 → Retry-After 만큼 기다렸다 1회만 다시 부른다', async () => {
     let calls = 0;
     const waits: number[] = [];
-    const fetchImpl: typeof fetch = async () => {
+    const fetchImpl: typeof fetch = async (input) => {
+      if (!isSearch(input)) return jsonRes(200, { runs: [] });
       calls++;
       if (calls === 1) return jsonRes(429, { error: 'RATE_LIMITED' }, { 'Retry-After': '2' });
       return jsonRes(200, { entities: [] });
@@ -86,7 +94,8 @@ describe('GET /api/diagnose', () => {
 
   it('429 가 두 번이면 스냅샷만으로 결과 + 남은 대기 초', async () => {
     let calls = 0;
-    const fetchImpl: typeof fetch = async () => {
+    const fetchImpl: typeof fetch = async (input) => {
+      if (!isSearch(input)) return jsonRes(200, { runs: [] });
       calls++;
       return jsonRes(429, { error: 'RATE_LIMITED' }, { 'Retry-After': '3' });
     };

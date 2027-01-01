@@ -22,6 +22,7 @@ import {
 import type { MapLookup, WikiLookup } from './external';
 import type { SearchEntity, SearchOutcome } from './genrank';
 import { compareKey, features, longestCommonSubstring, normalize, sim } from './name';
+import type { WeekSync } from './week-sync';
 
 export const Q_MIN = 2;
 export const Q_MAX = 30;
@@ -499,14 +500,34 @@ export function diagnose(input: DiagnoseInput): DiagnoseResult {
   };
 }
 
+/** 측정 주 동기화 상태 — 어느 스냅샷으로 계산했고 다음 갱신이 언제인가 */
+export interface SyncInfo extends WeekSync {
+  auto: true;
+  source: 'kv' | 'bundled';
+}
+
+/** 이름 검색 주간 캐시 상태 (bypass = 검색이 실패해 저장하지 않음) */
+export interface CacheInfo {
+  status: 'hit' | 'miss' | 'bypass';
+  week: string;
+  key: string;
+  ttlSeconds: number;
+  /** hit 일 때, 재사용한 응답을 저장한 시각 */
+  storedAt?: string;
+}
+
 /** 결과 JSON을 화면에 바로 쓰기 좋게 감싼 형태 (API 응답) */
 export interface DiagnoseResponse extends DiagnoseResult {
   source: 'GenRank.com';
   categoryCount: number;
   totalCategories: number;
+  /** /api/diagnose 응답에만 있다 (정적 예시에는 없음) */
+  sync?: SyncInfo;
+  cache?: CacheInfo;
 }
-export const withMeta = (r: DiagnoseResult): DiagnoseResponse => ({
+export const withMeta = (r: DiagnoseResult, live: { sync?: SyncInfo; cache?: CacheInfo } = {}): DiagnoseResponse => ({
   ...r,
+  ...live,
   source: 'GenRank.com',
   categoryCount: SNAPSHOT.categories.length,
   totalCategories: SNAPSHOT.meta.total_categories,

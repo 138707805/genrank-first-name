@@ -5,7 +5,9 @@ import { handleDiagnose, type Env } from '../../src/lib/handle';
 interface Ctx {
   request: Request;
   env: Env;
+  waitUntil: (p: Promise<unknown>) => void;
 }
 
-export const onRequestGet = (ctx: Ctx): Promise<Response> => handleDiagnose(ctx.request, ctx.env);
-export const onRequestPost = (ctx: Ctx): Promise<Response> => handleDiagnose(ctx.request, ctx.env);
+const run = (ctx: Ctx): Promise<Response> => handleDiagnose(ctx.request, ctx.env, { waitUntil: (p) => ctx.waitUntil(p) });
+export const onRequestGet = run;
+export const onRequestPost = run;

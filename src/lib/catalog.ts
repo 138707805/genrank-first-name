@@ -1,7 +1,9 @@
 // 주간 스냅샷(src/data/snapshot.json)을 읽어 이름 통계·색인을 메모리에서 만든다. API 호출 0회.
+// 서버에서 KV 스냅샷이 더 새로우면 activateSnapshot() 이 아래 값을 모두 다시 계산해 바꾼다.
 // 스냅샷 원본은 GenRank.com API v2 /categories?language=ko&limit=1000 응답(leaders 보유 635개 업종).
 import snapshotJson from '../data/snapshot.json';
 import { base, compareKey, features } from './name';
+import { isSnapshot } from './week-sync';
 
 export interface Leader {
   slug: string;
@@ -36,10 +38,8 @@ export const genrankCategoryUrl = (key: string): string => `${GENRANK_SITE}/ko-k
 export const localCategoryPath = (key: string): string => `/c/${encodeURIComponent(key)}`;
 export const localBrandPath = (slug: string): string => `/b/${encodeURIComponent(slug)}`;
 
-export const SNAPSHOT = snapshotJson as Snapshot;
-export const WEEK_START = SNAPSHOT.meta.week_start;
-export const METHODOLOGY = SNAPSHOT.meta.methodology_version;
-export const CATEGORY_COUNT = SNAPSHOT.categories.length;
+/** 빌드에 들어간 스냅샷 */
+export const BUNDLED_SNAPSHOT = snapshotJson as Snapshot;
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 /** "2026-12-27" → "2026-12-27(일)" */
@@ -47,7 +47,6 @@ export function weekLabel(week: string): string {
   const d = new Date(`${week}T00:00:00Z`);
   return `${week}(${DAYS[d.getUTCDay()]})`;
 }
-export const WEEK_LABEL = weekLabel(WEEK_START);
 
 /** 소수 첫째 자리 백분율 숫자 (15.6) */
 export const pct = (n: number, total: number): number => Math.round((n / total) * 1000) / 10;
@@ -63,48 +62,9 @@ export interface CorpusEntry {
   len: number;
 }
 
-export const CORPUS_TOP3: CorpusEntry[] = [];
-for (const c of SNAPSHOT.categories) {
-  c.leaders.forEach((l, i) => {
-    const b = base(l.name);
-    CORPUS_TOP3.push({
-      slug: l.slug,
-      name: l.name,
-      catKey: c.key,
-      catName: c.name_ko,
-      rank: i + 1,
-      baseName: b,
-      len: Array.from(b.replace(/\s+/g, '')).length,
-    });
-  });
-}
-
-export const TOP1: CorpusEntry[] = CORPUS_TOP3.filter((e) => e.rank === 1);
-export const N = TOP1.length;
-
-export const BY_KEY: Map<string, Category> = new Map(SNAPSHOT.categories.map((c) => [c.key, c]));
-
-/** entity slug → 그 브랜드가 1위인 업종 */
-export const TOP1_BY_SLUG: Map<string, { key: string; name_ko: string }[]> = new Map();
 export interface NameIndex {
   top1: { key: string; name_ko: string }[];
   top3: { key: string; name_ko: string; rank: number }[];
-}
-export const NAME_INDEX: Map<string, NameIndex> = new Map();
-
-for (const e of CORPUS_TOP3) {
-  const keys = new Set([compareKey(e.name), compareKey(e.baseName)]);
-  for (const k of keys) {
-    const idx = NAME_INDEX.get(k) ?? { top1: [], top3: [] };
-    idx.top3.push({ key: e.catKey, name_ko: e.catName, rank: e.rank });
-    if (e.rank === 1) idx.top1.push({ key: e.catKey, name_ko: e.catName });
-    NAME_INDEX.set(k, idx);
-  }
-  if (e.rank === 1) {
-    const list = TOP1_BY_SLUG.get(e.slug) ?? [];
-    list.push({ key: e.catKey, name_ko: e.catName });
-    TOP1_BY_SLUG.set(e.slug, list);
-  }
 }
 
 /** 1위 이름 하나 → 1위 업종들 (같은 slug는 하나의 이름) */
@@ -117,29 +77,6 @@ export interface BrandGroup {
   first: string;
   last: string;
 }
-export const BRANDS: Map<string, BrandGroup> = new Map();
-for (const e of TOP1) {
-  const g = BRANDS.get(e.slug) ?? {
-    slug: e.slug,
-    name: e.name,
-    top1: [],
-    top3: [],
-    len: e.len,
-    first: features(e.name).first,
-    last: features(e.name).last,
-  };
-  g.top1.push({ key: e.catKey, name_ko: e.catName, entry: e });
-  BRANDS.set(e.slug, g);
-}
-for (const g of BRANDS.values()) {
-  const idx = NAME_INDEX.get(compareKey(g.name));
-  g.top3 = (idx?.top3 ?? []).filter((t) => t.rank > 1);
-}
-
-/** 1위 이름(비교용 키) → BrandGroup */
-export const BRAND_BY_NAME: Map<string, BrandGroup> = new Map(
-  [...BRANDS.values()].map((g) => [compareKey(g.name), g]),
-);
 
 export interface Stats {
   n: number;
@@ -164,7 +101,8 @@ export interface Stats {
   multiCount: number;
 }
 
-function buildStats(): Stats {
+function buildStats(TOP1: CorpusEntry[], CORPUS_TOP3: CorpusEntry[]): Stats {
+  const N = TOP1.length;
   const lenDist: Record<number, number> = {};
   const firstFreq: Record<string, number> = {};
   const lastFreq: Record<string, number> = {};
@@ -267,8 +205,6 @@ function buildStats(): Stats {
   };
 }
 
-export const STATS: Stats = buildStats();
-
 /** 업종 1~3위 이름 2개 이상이 함께 쓰는 가장 긴 2글자 이상 낱말 (예: 카페 및 베이커리 → '커피', 2개) */
 export function commonWordOf(leaders: Leader[]): { word: string; count: number } | null {
   if (leaders.length < 2) return null;
@@ -305,6 +241,133 @@ export function commonWordOf(leaders: Leader[]): { word: string; count: number }
   return best ? { word: best.word, count: best.count } : null;
 }
 
-export const COMMON_WORDS: Map<string, { word: string; count: number } | null> = new Map(
-  SNAPSHOT.categories.map((c) => [c.key, commonWordOf(c.leaders)]),
-);
+/** 스냅샷 하나 → 통계·색인 전부 */
+function build(SNAPSHOT: Snapshot) {
+  const CORPUS_TOP3: CorpusEntry[] = [];
+  for (const c of SNAPSHOT.categories) {
+    c.leaders.forEach((l, i) => {
+      const b = base(l.name);
+      CORPUS_TOP3.push({
+        slug: l.slug,
+        name: l.name,
+        catKey: c.key,
+        catName: c.name_ko,
+        rank: i + 1,
+        baseName: b,
+        len: Array.from(b.replace(/\s+/g, '')).length,
+      });
+    });
+  }
+
+  const TOP1: CorpusEntry[] = CORPUS_TOP3.filter((e) => e.rank === 1);
+  const N = TOP1.length;
+
+  const BY_KEY: Map<string, Category> = new Map(SNAPSHOT.categories.map((c) => [c.key, c]));
+
+  /** entity slug → 그 브랜드가 1위인 업종 */
+  const TOP1_BY_SLUG: Map<string, { key: string; name_ko: string }[]> = new Map();
+  const NAME_INDEX: Map<string, NameIndex> = new Map();
+
+  for (const e of CORPUS_TOP3) {
+    const keys = new Set([compareKey(e.name), compareKey(e.baseName)]);
+    for (const k of keys) {
+      const idx = NAME_INDEX.get(k) ?? { top1: [], top3: [] };
+      idx.top3.push({ key: e.catKey, name_ko: e.catName, rank: e.rank });
+      if (e.rank === 1) idx.top1.push({ key: e.catKey, name_ko: e.catName });
+      NAME_INDEX.set(k, idx);
+    }
+    if (e.rank === 1) {
+      const list = TOP1_BY_SLUG.get(e.slug) ?? [];
+      list.push({ key: e.catKey, name_ko: e.catName });
+      TOP1_BY_SLUG.set(e.slug, list);
+    }
+  }
+
+  const BRANDS: Map<string, BrandGroup> = new Map();
+  for (const e of TOP1) {
+    const g = BRANDS.get(e.slug) ?? {
+      slug: e.slug,
+      name: e.name,
+      top1: [],
+      top3: [],
+      len: e.len,
+      first: features(e.name).first,
+      last: features(e.name).last,
+    };
+    g.top1.push({ key: e.catKey, name_ko: e.catName, entry: e });
+    BRANDS.set(e.slug, g);
+  }
+  for (const g of BRANDS.values()) {
+    const idx = NAME_INDEX.get(compareKey(g.name));
+    g.top3 = (idx?.top3 ?? []).filter((t) => t.rank > 1);
+  }
+
+  /** 1위 이름(비교용 키) → BrandGroup */
+  const BRAND_BY_NAME: Map<string, BrandGroup> = new Map(
+    [...BRANDS.values()].map((g) => [compareKey(g.name), g]),
+  );
+
+  return {
+    SNAPSHOT,
+    WEEK_START: SNAPSHOT.meta.week_start,
+    METHODOLOGY: SNAPSHOT.meta.methodology_version,
+    WEEK_LABEL: weekLabel(SNAPSHOT.meta.week_start),
+    CATEGORY_COUNT: SNAPSHOT.categories.length,
+    CORPUS_TOP3,
+    TOP1,
+    N,
+    BY_KEY,
+    TOP1_BY_SLUG,
+    NAME_INDEX,
+    BRANDS,
+    BRAND_BY_NAME,
+    STATS: buildStats(TOP1, CORPUS_TOP3),
+    // 635개를 미리 다 세면 교체 시간의 절반을 넘게 써서, 물어본 업종만 센다
+    COMMON_WORDS: { get: (key: string) => commonWordOf(BY_KEY.get(key)?.leaders ?? []) },
+  };
+}
+
+// 가져다 쓰는 쪽은 ESM 라이브 바인딩이라 activateSnapshot() 뒤에 새 값을 본다
+export let {
+  SNAPSHOT,
+  WEEK_START,
+  METHODOLOGY,
+  WEEK_LABEL,
+  CATEGORY_COUNT,
+  CORPUS_TOP3,
+  TOP1,
+  N,
+  BY_KEY,
+  TOP1_BY_SLUG,
+  NAME_INDEX,
+  BRANDS,
+  BRAND_BY_NAME,
+  STATS,
+  COMMON_WORDS,
+} = build(BUNDLED_SNAPSHOT);
+
+/** 스냅샷을 통째로 바꾼다 (서버에서만 부른다). 모양이 이상하면 지금 것을 그대로 쓴다 */
+export function activateSnapshot(snap: Snapshot): void {
+  if (!isSnapshot(snap)) return;
+  ({
+    SNAPSHOT,
+    WEEK_START,
+    METHODOLOGY,
+    WEEK_LABEL,
+    CATEGORY_COUNT,
+    CORPUS_TOP3,
+    TOP1,
+    N,
+    BY_KEY,
+    TOP1_BY_SLUG,
+    NAME_INDEX,
+    BRANDS,
+    BRAND_BY_NAME,
+    STATS,
+    COMMON_WORDS,
+  } = build(snap));
+}
+
+/** 브라우저의 업종 목록은 빌드 때 것이라, 새 주에 없어진 업종 key 도 아는 것으로 친다 */
+export const isKnownCategory = (key: string): boolean =>
+  BY_KEY.has(key) || BUNDLED_SNAPSHOT.categories.some((c) => c.key === key);

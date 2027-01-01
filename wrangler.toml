@@ -3,3 +3,8 @@
 name = "genrank-first-name"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "dist"
+
+# 이 파일이 Pages 설정의 기준이라 바인딩도 여기 적는다 (worker/week-sync 와 같은 KV)
+[[kv_namespaces]]
+binding = "GENRANK_KV"
+id = "e0479938918845ed95d634d78f54d3ea"

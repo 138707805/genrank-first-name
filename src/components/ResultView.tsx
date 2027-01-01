@@ -1,5 +1,5 @@
 import React from 'react';
-import { WEEK_LABEL, genrankCategoryUrl } from '../lib/catalog';
+import { genrankCategoryUrl, weekLabel } from '../lib/catalog';
 import {
   T,
   apiPatternSentence,
@@ -14,6 +14,7 @@ import {
   myTraits,
   overlapBadge,
   overlapKindText,
+  resultSyncLine,
   similarSentence,
   splitShared,
   topCharSentence,
@@ -222,6 +223,7 @@ export function ResultView({
   const p = r.pattern;
   const c = r.catInfo;
   const multi = multiTop1Sentence(r);
+  const syncLine = resultSyncLine(r);
   const apiMsg = r.api.ok
     ? null
     : r.api.code === 'rate_limited'
@@ -323,7 +325,7 @@ export function ResultView({
         <dl className="pattern-list">
           <div className="pat-row">
             <dt>길이</dt>
-            <dd>{lenSentence(p)}</dd>
+            <dd>{lenSentence(p, r.categoryCount)}</dd>
           </div>
           <div className="pat-row">
             <dt>끝 글자</dt>
@@ -357,7 +359,7 @@ export function ResultView({
           <div className="cat-box">
             <div className="cat-head">
               <h3 className="cat-title">{c.name_ko} 1~3위</h3>
-              <span className="cat-week">측정 주 {WEEK_LABEL}</span>
+              <span className="cat-week">측정 주 {weekLabel(r.weekStart)}</span>
             </div>
             <ol className="cat-leaders">
               {c.leaders.map((l) => (
@@ -416,6 +418,7 @@ export function ResultView({
           </ol>
         )}
       </section>
+      {syncLine && <p className="measure sync-note">{syncLine}</p>}
     </div>
   );
 }

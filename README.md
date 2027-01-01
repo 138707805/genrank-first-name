@@ -30,7 +30,7 @@
 ```bash
 npm install
 npm run dev            # Vite 개발 서버 — 화면만(/api/diagnose는 아래 wrangler 또는 배포본)
-npm test               # vitest 단위 시험 84개 전부(오프라인)
+npm test               # vitest 단위 시험 103개 전부(오프라인)
 npm run build          # tsc --noEmit → vite build → 정적 페이지·sitemap·홈 정적 HTML → og:image PNG
 npx wrangler pages dev dist --ip 127.0.0.1 --binding GENRANK_API_KEY=<발급 키>   # 로컬에서 Pages Function /api/diagnose까지
 npx wrangler pages deploy dist --project-name genrank-first-name --branch main   # Cloudflare Pages 배포
@@ -38,7 +38,7 @@ npx wrangler pages deploy dist --project-name genrank-first-name --branch main  
 
 | 환경변수 | 어디에 두나 | 누가 읽나 |
 |---|---|---|
-| `GENRANK_API_KEY` (이것 하나뿐) | Cloudflare Pages 프로젝트 시크릿(Production · Preview) | 서버 함수 `functions/api/diagnose.ts`만 |
+| `GENRANK_API_KEY` (이것 하나뿐) | Cloudflare Pages 프로젝트 시크릿(Production · Preview) | 서버 함수 `functions/api/`(`diagnose.ts` · `sync.ts`)만 |
 | 같은 이름, 스냅샷 갱신 때만 | 로컬 환경변수 — `GENRANK_API_KEY=... npm run snapshot` | `scripts/refresh-snapshot.mjs` |
 
 - 키는 브라우저 번들·저장소 파일·화면에 두지 않고, `PUBLIC_` 접두 변수도 없습니다. 시험과 빌드에는 키가 필요 없습니다.
@@ -67,6 +67,8 @@ npx wrangler pages deploy dist --project-name genrank-first-name --branch main  
    - 첫 화면 위쪽 링크 **후보 저장함 · 비교표 · 주간 점검 .ics 알림**이 이 자리(`#hub`)로 바로 갑니다.
 5. **실제 화면** — 휴대전화 390×844 3장과 데스크톱 1280×720 3장. 빌드 때 `docs/screenshots/`를 `dist/screenshots/`로 복사해 같은 출처에서 보여 줍니다.
 
+6. **측정 주 자동 동기화 안내** — 맨 아래에 `측정 주 2026-12-27 자동 동기화 · 검색 응답 캐시: 신규/재사용 · 다음 자동 갱신 예정일 2027-01-03(일)`과 상태 주소 `/api/sync` 링크. 진단 결과 아래에는 그 응답의 실제 상태가 같은 모양으로 붙습니다.
+
 ## 무엇을 보여 주나
 
 이름 하나를 넣으면 네 가지를 보여 줍니다.
@@ -87,7 +89,7 @@ npx wrangler pages deploy dist --project-name genrank-first-name --branch main  
 
 ## 외부 공개 데이터 (0원 · 무키 · 서버에서 실시간)
 
-키 없이 실제로 동작하는 공개 데이터 두 곳을 `/api/diagnose` 안에서 GenRank.com 검색과 **동시에** 부릅니다(늘 3곳: GenRank 1회 + 지도 1회 + 위키 1회, 실패해도 나머지 결과는 그대로).
+키 없이 실제로 동작하는 공개 데이터 두 곳을 `/api/diagnose` 안에서 GenRank.com 검색과 **동시에** 부릅니다(GenRank 1회 + 지도 1회 + 위키 1회, 같은 주에 이미 찾은 이름이면 GenRank 0회 · 실패해도 나머지 결과는 그대로).
 
 | 데이터 | 무엇을 붙이나 | 약관·출처 | 부르는 법 | 실패 시 |
 |---|---|---|---|---|
@@ -95,18 +97,44 @@ npx wrangler pages deploy dist --project-name genrank-first-name --branch main  
 | **한국어 위키백과 API** | 이름에 든 낱말의 뜻 — 이름 전체와 앞·뒤 부분 낱말(2글자 이상)을 한 번에 물어, 긴 낱말부터 최대 2개(넘겨주기 따라감 · 30자 미만 문서는 거름) | CC BY-SA 4.0 | `GET ko.wikipedia.org/w/api.php?action=query&titles=…&prop=extracts&exintro=1&explaintext=1&redirects=1` · 7일 캐시 | "위키백과 조회 실패" 한 줄, 결과는 그대로 |
 
 - **키가 필요해 못 쓴 곳(2026-12-31 직접 확인)**: 특허청 KIPRIS Plus 상표 검색(키 없이 `INVALID_REQUEST_PARAMETER_ERROR`), 국립국어원 krdict(한국어기초사전)·우리말샘 OpenAPI(`Unregistered key 020`), 표준국어대사전 웹 API(키 필요). 키를 만들 수 없는 0원 조건이라 위 두 곳으로 갔습니다.
-- 서버(Cloudflare Pages Function)에서만 부르고 브라우저는 `/api/diagnose` 한 곳만 봅니다(CSP `connect-src 'self'`). 보내는 값은 입력한 이름 하나이고 개인정보·IP는 어디에도 저장하지 않습니다.
+- 서버(Cloudflare Pages Function)에서만 부르고 브라우저는 `/api/diagnose` 한 곳만 봅니다(CSP `connect-src 'self'`). 보내는 값은 입력한 이름 하나이고 개인정보·IP는 어디에도 저장하지 않습니다. 검색 응답 캐시에는 입력한 이름·GenRank 응답·저장 시각만 그 주 끝까지(최대 7일) 남습니다.
 - **예시 데이터의 원문**: `data/examples-raw-2026-12-31.json` (GenRank `/entities/search` 응답 원문 + Nominatim + 위키백과 응답 원문) SHA-256 `5f3db1ec8bebc0edce89378640f895eab013ff72476575c44dda0b744ef2a89c`. 앱이 쓰는 축약본은 `src/data/examples.json`(SHA-256 `raw_sha256` 필드에 기록)이고, 예시의 숫자는 이 원문에서 `diagnose()`로 계산합니다.
 
 ## 지킨 선
 
 - **업종 전체 순위 목록 페이지를 두지 않습니다.** 업종 페이지에는 1~3위 이름 3개까지만 싣고 "전체 순위는 GenRank.com에서" 링크를 답니다. 스냅샷 JSON을 통째로 내려받는 경로도 없습니다.
 - **AI 추천 여부·언급률·인용 출처를 표시하지 않습니다.** `/entities/search` 응답의 `score_summary`는 화면에 쓰지 않습니다(예시 데이터에서도 덜어 냄).
-- **GenRank.com API는 서버(Cloudflare Pages Function `/api/diagnose`)에서만 부릅니다.** 키는 Cloudflare 시크릿 `GENRANK_API_KEY`에서만 읽고 브라우저 번들·응답·오류 메시지에 넣지 않습니다. `PUBLIC_` 접두 변수도 쓰지 않습니다.
-- **GenRank 호출은 진단 1회당 1회**(`/entities/search`)입니다. 업종 찾기·글자 닮음·패턴·통계는 빌드 때 만든 스냅샷 로컬 계산이라 API 0회이고, 같은 응답을 의미·소리 유사와 실시간 검색 길이에도 씁니다. IP당 분 30회 제한을 우리 쪽에서 먼저 걸고(GenRank 한도와 같음), 429를 만나면 `Retry-After`만큼(최대 6초) 기다려 1회만 다시 부르고, 그래도 안 되면 스냅샷만으로 결과를 보여 주며 화면에 알립니다.
+- **GenRank.com API는 서버(Cloudflare Pages Function · 예약 Worker · GitHub Actions)에서만 부릅니다.** 키는 Cloudflare 시크릿 `GENRANK_API_KEY`에서만 읽고 브라우저 번들·응답·오류 메시지에 넣지 않습니다. `PUBLIC_` 접두 변수도 쓰지 않습니다.
+- **GenRank 검색은 이름당 측정 주 1회**(`/entities/search`)입니다. 같은 주에 같은 이름은 캐시를 다시 써서 0회이고, 새 측정 주 확인(`/runs`)은 6시간에 1회입니다. 업종 찾기·글자 닮음·패턴·통계는 스냅샷 로컬 계산이라 API 0회이고, 같은 응답을 의미·소리 유사와 실시간 검색 길이에도 씁니다. IP당 분 30회 제한을 우리 쪽에서 먼저 걸고(GenRank 한도와 같음), 429를 만나면 `Retry-After`만큼(최대 6초) 기다려 1회만 다시 부르고, 그래도 안 되면 스냅샷만으로 결과를 보여 주며 화면에 알립니다.
 - **모든 데이터 옆에 측정 주와 출처를 적습니다.** 화면 끝에 `출처: GenRank.com`, 지도에는 `© OpenStreetMap contributors (ODbL 1.0)`, 위키백과에는 `CC BY-SA 4.0`, 페이지마다 `측정 주 2026-12-27(일) 시작 · 한국어판 · 방법론 7.3`.
 - 이 결과는 이름 **표기**를 견줘 본 것이며 상표 등록·권리 침해를 판단하지 않습니다. 지도 결과는 OpenStreetMap 기여자가 등록한 곳만 담습니다.
 - 저장함·비교·캘린더 알림은 브라우저 안에서만 돕니다(`localStorage` + Blob `.ics`). 정적 HTML의 예시 `.ics`만 빌드 때 만든 파일입니다. 계정·로그인·쿠키·광고·제휴 0, 개인정보를 받지 않습니다.
+
+## GenRank.com 연결 — 측정 주 자동 갱신
+
+GenRank.com이 새 측정 주를 내면 사람이 손대지 않아도 진단이 새 주로 넘어갑니다. 지금 상태는 <https://genrank-first-name.pages.dev/api/sync>에서 JSON으로 볼 수 있습니다.
+
+| 단계 | 무엇을 하나 | 어디에서 |
+|---|---|---|
+| ① 감지 | 진단 요청이 오면 `GET /runs`로 완료된 최신 측정 주를 확인합니다. 결과는 **6시간** 캐시합니다. | `checkWeekSync` · `/api/diagnose` |
+| ② 캐시 무효화 | 검색 캐시 키가 `search:v1:<측정 주>:<이름>`이라, 새 주를 감지한 순간부터 이전 주 응답을 쓰지 않습니다. 갱신이 끝나면 이전 주 키를 지웁니다. | `getCachedSearch` · `putCachedSearch` |
+| ③ 스냅샷 갱신 | `GET /categories` → 검증(개수 일치 · 1~3위 보유 업종 500개 이상 · 1위 고유 이름 500개 이상) → Cloudflare KV에 저장합니다. | 예약 Worker(**매주 일요일 00:05 KST**) · ①에서 새 주를 본 진단 요청 |
+| ④ 사용 | 다음 진단 요청부터 KV의 새 스냅샷으로 통계·색인을 다시 만들어 계산합니다(다른 지역 서버는 보통 1~2분 안). | `activateSnapshot` |
+| ⑤ 폴백 | 어느 단계든 실패하면 **이전 주 스냅샷을 그대로** 쓰고 진단은 200으로 답합니다. 실패 이유는 `/api/sync`의 `lastRefresh.lastError`에 남습니다. | `fallback_previous_week` · `check_failed` |
+
+- **검색은 이름당 측정 주 1회** — 같은 주에 같은 이름을 다시 진단하면 저장한 응답을 재사용해 `/entities/search`를 부르지 않습니다(적중 시 0회). 오류·한도 응답은 저장하지 않습니다.
+- **응답에서 확인하기** — `/api/diagnose` JSON의 `sync` · `cache`, 헤더 `X-GenRank-Week` · `X-GenRank-Sync` · `X-GenRank-Cache`(`hit`/`miss`/`bypass`) · `X-GenRank-Next-Refresh`. 화면에는 결과 맨 아래 한 줄로 나옵니다.
+- **일요일 00:05에 새 주 측정이 아직 끝나지 않았다면** 이전 주를 유지하고, 측정이 끝난 뒤 6시간 안의 진단 요청이 ①~③을 이어서 합니다.
+- **저장소의 스냅샷 파일** — GitHub Actions(`.github/workflows/weekly-snapshot.yml`)가 같은 시각에 `npm run snapshot` → `tsc` → `npm test`를 돌리고, 모두 통과했을 때만 커밋합니다. 시험이 측정 주와 실측 숫자(635 · 547 · 99개 등)를 고정해 두어서 새 주 숫자가 들어오면 여기서 멈추고, 사람이 정적 페이지 문구와 숫자를 확인한 뒤 커밋·배포합니다. 진단 API는 KV를 쓰므로 이 단계를 기다리지 않습니다.
+- **정적 페이지**(첫 화면 · `/stats` · `/c` · `/b`)는 배포할 때의 측정 주를 보여 줍니다. 진단 결과는 응답의 측정 주를 따릅니다.
+- **시크릿은 `GENRANK_API_KEY` 하나**입니다(Pages · Worker · GitHub Actions에 같은 이름으로 등록). `GENRANK_KV`는 비밀값이 아니라 KV 바인딩 이름이고, KV가 없거나 오류면 서버 인스턴스 메모리로 대신합니다.
+
+예약 Worker 배포(선택 — 없어도 ①의 진단 요청이 갱신합니다):
+
+```bash
+npx wrangler secret put GENRANK_API_KEY --config worker/week-sync/wrangler.toml
+npx wrangler deploy --config worker/week-sync/wrangler.toml
+```
 
 ## 쓴 GenRank.com API 경로
 
@@ -114,9 +142,9 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 
 | 경로 | 언제 | 호출 수 | 쓰는 필드 |
 |---|---|---|---|
-| `GET /entities/search?q={이름}&language=ko&limit=20` | 진단 1회마다 (`/api/diagnose`) | 1 | `entities[].name·slug·type·categories·match.kind·match.score` → ① 겹침(exact·name·alias), ② 닮음(semantic·sound), ③ 패턴(돌려준 이름들의 길이) |
-| `GET /categories?language=ko&limit=1000` | 주 1회 스냅샷 갱신 (`npm run snapshot`) | 1 | `categories[].key·name_ko·level·parent_key·leaders[0..2]` |
-| `GET /runs?language=ko&weeks=4` | 주 1회 스냅샷 갱신 (측정 주 확정) | 1 | `runs[]` 중 `completed`·`national`·`ko` 최신 `week_start` |
+| `GET /entities/search?q={이름}&language=ko&limit=20` | 진단할 때 (`/api/diagnose`) — 같은 측정 주에 같은 이름이면 캐시 재사용 | 이름당 주 1 (적중 시 0) | `entities[].name·slug·type·categories·match.kind·match.score` → ① 겹침(exact·name·alias), ② 닮음(semantic·sound), ③ 패턴(돌려준 이름들의 길이) |
+| `GET /categories?language=ko&limit=1000` | 새 측정 주 스냅샷 자동 갱신 (예약 Worker 매주 일 00:05 KST · 새 주를 감지한 진단 요청 · GitHub Actions) | 갱신마다 1 | `categories[].key·name_ko·level·parent_key·leaders[0..2]` |
+| `GET /runs?language=ko&weeks=4` | 새 측정 주 자동 감지 (진단 요청, 6시간 캐시) · 자동 갱신 때 측정 주 확정 | 6시간에 1 + 갱신마다 1 | `runs[]` 중 `completed`·`national`·`ko` 최신 `week_start` |
 
 `/categories/{key}/rankings`, `/entities/{id}/overview` 등 다른 경로는 쓰지 않습니다(전체 순위는 GenRank.com 페이지 링크로 안내). 자세한 API 문서: <https://www.genrank.com/api/v2/docs.md>
 
@@ -126,7 +154,7 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 - `data/examples-raw-2026-12-31.json` — 예시 진단에 쓰는 실측 응답 원문(GenRank 검색 · Nominatim · 위키백과). SHA-256은 위 '외부 공개 데이터'에 적었습니다.
 - `src/data/examples.json` — 예시 3개의 축약본(검색 엔티티 + 지도·위키 원문). 빌드·서버 번들에 들어갑니다.
 - `src/data/snapshot.json` — 앱이 쓰는 축약본(meta + 635개 업종의 leaders 3개: `slug`, `name`). 빌드·서버 번들에 들어갑니다.
-- 갱신: `GENRANK_API_KEY=... npm run snapshot` → `/runs` + `/categories` 2회 호출 → 검증(총 657 · leaders 보유 635 · 1위 고유 이름 547) → 파일 다시 쓰기 → `npm test` → `npm run build` → 배포.
+- 자동 갱신은 [측정 주 자동 갱신](#genrankcom-연결--측정-주-자동-갱신)에 있습니다. 손으로 할 때: `GENRANK_API_KEY=... npm run snapshot` → `/runs` + `/categories` 2회 호출 → 검증(총 657 · leaders 보유 635 · 1위 고유 이름 547) → 파일 다시 쓰기 → `npm test` → `npm run build` → 배포.
 - 통계는 모두 스냅샷에서 계산합니다: 1위 이름 635개(고유 547개), 1~3위 이름 1,905개(고유 1,586개), 2개 이상 업종 1위 이름 63개, 길이 분포, 첫·끝 글자, 글자 종류.
 
 ## 실행 방법
@@ -142,13 +170,17 @@ Base URL `https://www.genrank.com/api/v2` · 모두 GET · `Authorization: Beare
 배포 명령과 시크릿 이름은 맨 위 [빠른 시작](#빠른-시작--실행빌드시험환경변수배포)에 있습니다.
 
 1. 프로젝트 `genrank-first-name` (Production branch `main`), 빌드 `npm run build`, 출력 `dist`.
-2. `functions/api/diagnose.ts`가 `/api/diagnose` 로 자동 배포됩니다(GET·POST).
+2. `functions/api/diagnose.ts`가 `/api/diagnose`(GET·POST)로, `functions/api/sync.ts`가 `/api/sync`(GET)로 자동 배포됩니다.
+3. KV 바인딩 `GENRANK_KV`는 `wrangler.toml`에 적혀 있어 배포할 때 함께 붙습니다.
 
 ## 파일 구조
 
 ```
 index.html                 Vite 템플릿 (seo:head / seo:body 자리표시자)
 functions/api/diagnose.ts   Cloudflare Pages Function → /api/diagnose (GET·POST)
+functions/api/sync.ts       Cloudflare Pages Function → /api/sync (GET, 동기화 상태)
+worker/week-sync/           예약 Worker — 매주 일 00:05 KST 스냅샷 갱신 → KV
+.github/workflows/          weekly-snapshot.yml — 저장소 스냅샷 파일 갱신(시험 통과 시에만 커밋)
 data/                      categories-ko.json(스냅샷 원본) · examples-raw-2026-12-31.json(예시 원문)
 docs/screenshots/          실측 스크린샷 (휴대전화 390×844 · 데스크톱 1280×720)
 src/
@@ -156,14 +188,15 @@ src/
   components/               HomeStatic(정적 첫 화면) · ExamplePanel(예시 3탭+한 줄 요약) · Insights(의외의 발견 3)
                             RevisitHub(저장함·비교·.ics) · Screens(실제 화면) · ResultView · CategoryPicker · HomeMap · Chrome
   lib/name.ts               normalize · base · jamo · lev · sim · features
-  lib/catalog.ts            스냅샷 로드 · 이름 통계 · 색인 (API 0회)
+  lib/catalog.ts            스냅샷 로드 · 이름 통계 · 색인 (API 0회) · activateSnapshot(서버에서 새 주로 교체)
+  lib/week-sync.ts          새 측정 주 감지 · 스냅샷 갱신·검증 · 이름 검색 주간 캐시 (KV 또는 메모리)
   lib/diagnose.ts           4블록 규칙 + 다음 행동(R1~R4) + 실시간 검색(apiSimilar·apiPattern)
   lib/external.ts           OpenStreetMap Nominatim · 한국어 위키백과 조회 (캐시·간격·시간 제한)
   lib/example.ts            예시 진단 결과 — 실제 응답으로 diagnose() 를 돌린 값
   lib/insights.ts           의외의 발견 3 — 스냅샷에서 바로 센 실숫자
   lib/hub.ts                저장함 · 비교표 · 다음 주 .ics (브라우저 안에서만)
   lib/genrank.ts            /entities/search 호출 (8초 타임아웃, 429 1회 재시도)
-  lib/handle.ts             /api/diagnose 처리 (입력 검증·IP당 분 30회 제한·외부 데이터 동시 조회)
+  lib/handle.ts             /api/diagnose · /api/sync 처리 (입력 검증·IP당 분 30회 제한·동기화·외부 데이터 동시 조회)
   lib/copy.ts               화면 문구와 문장 만들기
   lib/seo.ts                정적 HTML: 홈(HomeStatic을 문자열로)·/stats · /c · /b · 404 · sitemap
   index.css                 손 CSS (종이 #F6F2EA · 먹 #1B1B18 · 인주 #C2412B)
@@ -171,7 +204,7 @@ scripts/
   refresh-snapshot.mjs      주간 스냅샷 갱신
   prerender.ts              빌드 뒤 정적 페이지 1,183쪽 + sitemap + screenshots/ + ics/
   make-og.py                og:image PNG 1,184장 (Pillow)
-src/test/                   name · diagnose · handle · external · hub · home · quality (84개)
+src/test/                   name · diagnose · handle · week-sync · external · hub · home · quality (103개)
 ```
 
 ## 출처와 라이선스

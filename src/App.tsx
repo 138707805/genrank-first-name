@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CategoryPicker } from './components/CategoryPicker';
-import { Footer, Header } from './components/Chrome';
+import { Footer, Header, SyncNote } from './components/Chrome';
 import { ExamplePanelInteractive, ExampleTeaser } from './components/ExamplePanel';
 import { HomeMap } from './components/HomeMap';
 import { InsightStrip } from './components/Insights';
@@ -8,7 +8,7 @@ import { ResultView } from './components/ResultView';
 import { RevisitHubInteractive } from './components/RevisitHub';
 import { HubJump, ScreensSection } from './components/Screens';
 import { BY_KEY, SNAPSHOT, SITE } from './lib/catalog';
-import { T } from './lib/copy';
+import { T, footerMeta, measureLine } from './lib/copy';
 import { Q_MAX, Q_MIN, validateQ, type DiagnoseResponse } from './lib/diagnose';
 import { addSaved, candidateHref, hasSaved, loadSaved, persistSaved, removeSaved, summarize, type SavedCandidate } from './lib/hub';
 import { normalize } from './lib/name';
@@ -256,7 +256,7 @@ export default function App() {
           <button className="submit" type="submit" disabled={invalid || loading}>
             {loading ? '견줘 보는 중…' : T.SUBMIT}
           </button>
-          <p className="measure">{T.MEASURE_LINE}</p>
+          <p className="measure">{result ? measureLine(result.weekStart, result.methodology) : T.MEASURE_LINE}</p>
         </form>
 
         {reqError && (
@@ -283,10 +283,11 @@ export default function App() {
             />
             <ScreensSection />
             <HomeMap />
+            <SyncNote />
           </>
         )}
       </main>
-      <Footer />
+      <Footer meta={result ? footerMeta(result.weekStart, result.methodology) : undefined} />
     </div>
   );
 }
