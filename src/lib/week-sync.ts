@@ -1,4 +1,4 @@
-// 측정 주 자동 갱신 · 이름 검색 주간 캐시 — Pages Function(/api/diagnose · /api/sync)과 예약 Worker(worker/week-sync)가 같이 쓴다.
+// 측정 주 자동 갱신 · 이름 검색 주간 캐시 — Pages Function(/api/diagnose · /api/sync)과 스냅샷 갱신 Worker(worker/week-sync)가 같이 쓴다.
 //  · 새 측정 주 감지: GET /runs 를 6시간에 1회만 부른다
 //  · 스냅샷 갱신: GET /categories → 검증 → KV 저장. 실패하면 이전 주 스냅샷을 그대로 둔다
 //  · 검색 캐시: search:v1:<측정 주>:<이름> — 주가 바뀌면 키가 달라져 이전 주 응답을 다시 쓰지 않는다
@@ -17,7 +17,7 @@ export const SYNC_STATE_KEY = 'sync:state:v1';
 export const LATEST_WEEK_KEY = 'sync:latest_week:v1';
 export const SNAPSHOT_KEY = 'snapshot:current';
 export const WEEK_CHECK_TTL_MS = 6 * HOUR_MS;
-/** 매주 일요일 00:05 KST (worker/week-sync/wrangler.toml · weekly-snapshot.yml 과 같은 값) */
+/** 매주 일요일 00:05 KST (.github/workflows/weekly-snapshot.yml 과 같은 값) */
 export const REFRESH_CRON = '5 15 * * 6';
 
 const SNAPSHOT_MEMO_MS = 60_000;

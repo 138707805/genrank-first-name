@@ -7,31 +7,42 @@ on:
 
 permissions:
   contents: write
+  id-token: write # Worker 에 보일 GitHub OIDC 토큰
 
 jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
+      # 라이브 KV 갱신 — 저장소 시크릿 없이 동작하고, 아래 단계가 실패해도 먼저 끝나 있다
+      - name: 예약 갱신 호출 (OIDC → Worker POST /run)
+        run: |
+          OIDC=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=genrank-week-sync" | jq -er .value)
+          echo "::add-mask::$OIDC"
+          curl -fsS -X POST https://genrank-week-sync.orbital-watch-push.workers.dev/run -H "Authorization: Bearer $OIDC"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-      - name: 스냅샷 갱신 (/runs · /categories)
-        run: npm run snapshot
+      - name: 저장소 스냅샷 파일 갱신 (저장소 시크릿이 있을 때만)
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-      # 아래 둘 중 하나라도 실패하면 커밋하지 않아 이전 주 스냅샷이 남는다
-      - run: npx tsc --noEmit
-      - run: npm test
-      - name: 바뀌었으면 커밋
+        # 한 줄씩 둔다 — 하나라도 실패하면 거기서 멈춰 커밋하지 않고 이전 주 스냅샷이 남는다
         run: |
-          git add data/categories-ko.json src/data/snapshot.json
-          if git diff --cached --quiet; then
-            echo "바뀐 것이 없습니다"
-            exit 0
+          if [ -n "$GENRANK_API_KEY" ]; then
+            npm run snapshot
+            npx tsc --noEmit
+            npm test
+            git add data/categories-ko.json src/data/snapshot.json
+            if git diff --cached --quiet; then
+              echo "바뀐 것이 없습니다"
+              exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "주간 스냅샷 자동 갱신"
+            git push
+          else
+            echo "저장소 시크릿 없음 — KV 갱신만 수행"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "주간 스냅샷 자동 갱신"
-          git push

@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { verifyGitHubOidc } from '../../worker/week-sync/src/github-oidc';
 import worker from '../../worker/week-sync/src/index';
 import { ResultView } from '../components/ResultView';
 import { activateSnapshot, BUNDLED_SNAPSHOT, N, SNAPSHOT, STATS, WEEK_LABEL, type Snapshot } from '../lib/catalog';
@@ -438,7 +439,9 @@ describe('⑦ GET /api/sync · 예약 Worker · 화면', () => {
       refresh: {
         schedule: '매주 일요일 00:05 KST',
         cron: '5 15 * * 6',
-        runner: 'Cloudflare Worker cron genrank-week-sync + KV(GENRANK_KV)',
+        runner: 'GitHub Actions weekly-snapshot.yml → Worker genrank-week-sync POST /run (GitHub OIDC) → KV(GENRANK_KV) · 새 주를 본 진단 요청도 자동 갱신',
+        worker: 'https://genrank-week-sync.orbital-watch-push.workers.dev',
+        trigger: 'GitHub OIDC → POST /run',
         workflow: '.github/workflows/weekly-snapshot.yml',
         onNewWeek: '이전 주 검색 캐시 무효화 → /runs·/categories 자동 갱신·검증 → KV 저장 → 다음 요청부터 새 측정 주 사용',
         onFailure: '이전 주 스냅샷 유지(폴백)',
@@ -473,11 +476,14 @@ describe('⑦ GET /api/sync · 예약 Worker · 화면', () => {
     expect(await res.json()).toMatchObject({ ok: true, cron: REFRESH_CRON, snapshotWeek: NEW, lastRefresh: { status: 'synced' } });
   });
 
-  it('예약 시각과 KV id 가 코드·Worker·Pages·GitHub Actions 에서 같다', () => {
+  it('예약 시각·Worker 주소·KV id 가 코드·Worker·Pages·GitHub Actions 에서 같다', async () => {
     const read = (p: string) => readFileSync(join(__dirname, '..', '..', p), 'utf8');
     const toml = read('worker/week-sync/wrangler.toml');
-    expect(toml).toContain(`crons = ["${REFRESH_CRON}"]`);
-    expect(read('.github/workflows/weekly-snapshot.yml')).toContain(`cron: '${REFRESH_CRON}'`);
+    expect(toml).not.toMatch(/^\s*(\[triggers\]|crons)/m); // Workers Free 계정 한도 — cron trigger 를 등록하지 않는다
+    const workflow = read('.github/workflows/weekly-snapshot.yml');
+    expect(workflow.match(/^ +- cron: '([^']+)'/m)?.[1]).toBe(REFRESH_CRON);
+    const { refresh } = (await (await handleSync({})).json()) as { refresh: { worker: string } };
+    expect(workflow).toContain(`curl -fsS -X POST ${refresh.worker}/run -H`);
     const id = toml.match(/binding = "GENRANK_KV"\nid = "([0-9a-f]{32})"/)?.[1];
     expect(id).toBeTruthy();
     expect(read('wrangler.toml')).toContain(`binding = "GENRANK_KV"\nid = "${id}"`);
@@ -501,5 +507,136 @@ describe('⑦ GET /api/sync · 예약 Worker · 화면', () => {
     // 새 주 결과 옆의 측정 주·업종 수도 응답을 따른다
     expect(view(first)).toContain(`측정 주 ${NEW}(일)</span>`);
     expect(view(first)).toContain('1위 이름 1개 중');
+  });
+});
+
+describe('⑧ Worker POST /run — 서버 키 또는 GitHub OIDC 만 허용', () => {
+  const REPO = '138707805/genrank-first-name';
+  const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) };
+  const b64 = (x: unknown) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
+  let signer: CryptoKeyPair;
+  let stranger: CryptoKeyPair;
+  let keys: unknown[];
+
+  beforeAll(async () => {
+    [signer, stranger] = await Promise.all([0, 1].map(() => crypto.subtle.generateKey(RSA, true, ['sign', 'verify'])));
+    const { kty, n, e } = await crypto.subtle.exportKey('jwk', signer.publicKey);
+    keys = [{ kid: 'other', kty: 'RSA', n: 'AQAB', e: 'AQAB' }, { kid: 'k1', kty, n, e, alg: 'RS256', use: 'sig', x5t: 'k1', x5c: ['AAAA'] }];
+  });
+  afterEach(() => void vi.unstubAllGlobals());
+
+  async function jwt(claims: Record<string, unknown> = {}, header: Record<string, unknown> = {}, by = signer): Promise<string> {
+    const body = `${b64({ typ: 'JWT', alg: 'RS256', kid: 'k1', ...header })}.${b64({
+      iss: 'https://token.actions.githubusercontent.com',
+      aud: 'genrank-week-sync',
+      repository: REPO,
+      ref: 'refs/heads/main',
+      exp: Math.floor(Date.now() / 1000) + 300,
+      ...claims,
+    })}`;
+    const sig = await crypto.subtle.sign(RSA.name, by.privateKey, new TextEncoder().encode(body));
+    return `${body}.${Buffer.from(sig).toString('base64url')}`;
+  }
+  const verify = (token: string, now = Date.now) => verifyGitHubOidc(token, { repo: REPO, now, jwksFetch: async () => jsonRes(200, { keys }) });
+
+  it('이 저장소 main 워크플로의 토큰은 통과 (aud 는 문자열·배열 모두)', async () => {
+    expect(await verify(await jwt())).toBe(true);
+    expect(await verify(await jwt({ aud: ['x', 'genrank-week-sync'] }))).toBe(true);
+  });
+
+  it('내용·서명·만료 중 하나라도 틀리면 거부', async () => {
+    const good = await jwt();
+    const [h, p, sig] = good.split('.');
+    const forged = b64({ ...JSON.parse(Buffer.from(p, 'base64url').toString()), run_id: '2' });
+    const flipped = `${sig[0] === 'A' ? 'B' : 'A'}${sig.slice(1)}`;
+    const bad: Record<string, string> = {
+      iss: await jwt({ iss: 'https://evil.example' }),
+      aud: await jwt({ aud: 'genrank-week-sync-2' }),
+      'aud 배열': await jwt({ aud: ['x'] }),
+      'aud 없음': await jwt({ aud: undefined }),
+      repository: await jwt({ repository: 'someone/genrank-first-name' }),
+      ref: await jwt({ ref: 'refs/pull/1/merge' }),
+      만료: await jwt({ exp: Math.floor(Date.now() / 1000) - 1 }),
+      'exp 없음': await jwt({ exp: undefined }),
+      'alg none': await jwt({}, { alg: 'none' }),
+      'alg HS256': await jwt({}, { alg: 'HS256' }),
+      '모르는 kid': await jwt({}, { kid: 'k2' }),
+      '다른 키로 서명': await jwt({}, {}, stranger),
+      '내용 변조': `${h}.${forged}.${sig}`,
+      '서명 변조': `${h}.${p}.${flipped}`,
+      '서명 없음': `${h}.${p}.`,
+      '조각 2개': `${h}.${p}`,
+      'JWT 아님': 'a.b.c',
+    };
+    for (const [name, token] of Object.entries(bad)) expect([name, await verify(token)]).toEqual([name, false]);
+    expect(await verify(good, () => Date.now() + 301_000)).toBe(false);
+  });
+
+  it('공개키는 60초 캐시하고, 내용이 틀린 토큰으로는 부르지 않으며, 못 받으면 거부한다', async () => {
+    let calls = 0;
+    let status = 200;
+    let t = Date.now() + HOUR;
+    const jwksFetch: typeof fetch = async (url) => {
+      expect(String(url)).toBe('https://token.actions.githubusercontent.com/.well-known/jwks');
+      calls++;
+      return jsonRes(status, { keys });
+    };
+    const check = async (claims = {}) =>
+      verifyGitHubOidc(await jwt({ exp: t / 1000 + 300, ...claims }), { repo: REPO, jwksFetch, now: () => t });
+    expect([await check({ repository: 'a/b' }), calls]).toEqual([false, 0]);
+    expect([await check(), calls]).toEqual([true, 1]);
+    t += 59_999;
+    expect([await check(), calls]).toEqual([true, 1]);
+    t += 1;
+    status = 500;
+    expect([await check(), calls]).toEqual([false, 2]);
+    status = 200;
+    expect([await check(), calls]).toEqual([true, 3]);
+  });
+
+  /** Worker 를 한 번 부른다 — 응답 어디에도 키가 없어야 한다 */
+  async function call(path: string, method: string, auth?: string, env: { GENRANK_API_KEY?: string } = { GENRANK_API_KEY: KEY }) {
+    const store = fakeKv();
+    const api = fakeApi({ week: NEW });
+    vi.stubGlobal('fetch', (async (input, init) =>
+      String(input).endsWith('/.well-known/jwks') ? jsonRes(200, { keys }) : api.fetchImpl(input, init)) as typeof fetch);
+    const log = vi.spyOn(console, 'log');
+    const headers: Record<string, string> = auth === undefined ? {} : { Authorization: auth };
+    const res = await worker.fetch(new Request(`https://w${path}`, { method, headers }), { GENRANK_KV: store.kv, ...env });
+    const text = await res.text();
+    expect(text + JSON.stringify([...res.headers]) + [...store.data.values()].join() + log.mock.calls.join()).not.toContain(KEY);
+    log.mockRestore();
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    return { status: res.status, body: JSON.parse(text), store, calls: api.calls };
+  }
+
+  it('서버 키·OIDC 토큰이면 KV 스냅샷을 갱신하고 그 상태를 돌려준다', async () => {
+    for (const auth of [`Bearer ${KEY}`, `Bearer ${await jwt()}`]) {
+      const r = await call('/run', 'POST', auth);
+      expect([r.status, r.body]).toEqual([200, { ok: true, result: r.store.json(SYNC_STATE_KEY) }]);
+      expect(r.body.result).toMatchObject({ status: 'synced', snapshotWeek: NEW, latestWeek: NEW });
+      expect(r.store.json(SNAPSHOT_KEY).meta.week_start).toBe(NEW);
+    }
+  });
+
+  it('권한이 없으면 401, 서버 키가 없으면 503 — 둘 다 갱신하지 않는다', async () => {
+    const none = { runs: 0, categories: 0, search: 0 };
+    for (const auth of [undefined, '', 'Bearer', KEY, `Basic ${KEY}`, `Bearer ${KEY}x`, `Bearer ${KEY.slice(1)}`, `Bearer ${await jwt({ repository: 'a/b' })}`]) {
+      const r = await call('/run', 'POST', auth);
+      expect([auth, r.status, r.body, r.calls]).toEqual([auth, 401, { ok: false, error: 'unauthorized' }, none]);
+    }
+    for (const auth of [undefined, 'Bearer undefined', `Bearer ${await jwt()}`]) {
+      const r = await call('/run', 'POST', auth, {});
+      expect([r.status, r.body, r.calls]).toEqual([503, { ok: false, error: 'not_configured' }, none]);
+    }
+  });
+
+  it('GET / · /status 는 상태만 보여 주고, GET /run 은 갱신하지 않는다', async () => {
+    for (const path of ['/', '/status']) {
+      const r = await call(path, 'GET');
+      expect([r.status, r.body]).toMatchObject([200, { ok: true, worker: 'genrank-week-sync', cron: REFRESH_CRON, lastRefresh: null }]);
+    }
+    const r = await call('/run', 'GET', `Bearer ${KEY}`);
+    expect([r.status, r.calls.runs]).toEqual([404, 0]);
   });
 });

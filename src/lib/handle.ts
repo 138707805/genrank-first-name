@@ -201,7 +201,9 @@ export async function handleSync(env: Env, deps: HandleDeps = {}): Promise<Respo
     refresh: {
       schedule: '매주 일요일 00:05 KST',
       cron: REFRESH_CRON,
-      runner: 'Cloudflare Worker cron genrank-week-sync + KV(GENRANK_KV)',
+      runner: 'GitHub Actions weekly-snapshot.yml → Worker genrank-week-sync POST /run (GitHub OIDC) → KV(GENRANK_KV) · 새 주를 본 진단 요청도 자동 갱신',
+      worker: 'https://genrank-week-sync.orbital-watch-push.workers.dev',
+      trigger: 'GitHub OIDC → POST /run',
       workflow: '.github/workflows/weekly-snapshot.yml',
       onNewWeek: '이전 주 검색 캐시 무효화 → /runs·/categories 자동 갱신·검증 → KV 저장 → 다음 요청부터 새 측정 주 사용',
       onFailure: '이전 주 스냅샷 유지(폴백)',
