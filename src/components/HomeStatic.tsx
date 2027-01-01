@@ -5,6 +5,7 @@ import { ExamplePanelStatic, ExampleTeaser } from './ExamplePanel';
 import { HomeMap } from './HomeMap';
 import { InsightStrip } from './Insights';
 import { RevisitHubStatic } from './RevisitHub';
+import { HubJump, ScreensSection } from './Screens';
 
 /**
  * 첫 화면(결과 없음)의 정적 HTML — 빌드 때 renderToStaticMarkup 으로 dist/index.html 의 #root 에 들어간다.
@@ -18,6 +19,7 @@ export function HomeStatic() {
         <section className="hero">
           <h1 className="hero-title">{T.H1}</h1>
           <p className="hero-lead">{T.LEAD}</p>
+          <HubJump />
         </section>
 
         <form className="form" action="/" method="get" role="search" aria-label="이름 진단">
@@ -51,6 +53,7 @@ export function HomeStatic() {
         <InsightStrip />
         <ExamplePanelStatic />
         <RevisitHubStatic weekStart={SNAPSHOT.meta.week_start} />
+        <ScreensSection />
         <HomeMap />
       </main>
       <Footer />

@@ -6,6 +6,7 @@ import { HomeMap } from './components/HomeMap';
 import { InsightStrip } from './components/Insights';
 import { ResultView } from './components/ResultView';
 import { RevisitHubInteractive } from './components/RevisitHub';
+import { HubJump, ScreensSection } from './components/Screens';
 import { BY_KEY, SNAPSHOT, SITE } from './lib/catalog';
 import { T } from './lib/copy';
 import { Q_MAX, Q_MIN, validateQ, type DiagnoseResponse } from './lib/diagnose';
@@ -215,6 +216,7 @@ export default function App() {
         <section className="hero">
           <h1 className="hero-title">{T.H1}</h1>
           <p className="hero-lead">{T.LEAD}</p>
+          {!result && <HubJump />}
         </section>
 
         <form className="form" onSubmit={onSubmit} role="search" aria-label="이름 진단" noValidate>
@@ -279,6 +281,7 @@ export default function App() {
               weekStart={SNAPSHOT.meta.week_start}
               site={SITE}
             />
+            <ScreensSection />
             <HomeMap />
           </>
         )}
